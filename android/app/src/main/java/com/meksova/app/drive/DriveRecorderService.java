@@ -38,6 +38,16 @@ public class DriveRecorderService extends Service {
     private static final long STATIONARY_END_MS = 12 * 60 * 1000;
     private static final double MIN_DRIVE_MILES = 0.5;
     private static final double METERS_PER_MILE = 1609.344;
+    /** Faster than this (about 20 mph) can only be driving, not walking. */
+    private static final float DRIVING_SPEED_MPS = 9f;
+    /** A drive started by leaving the parking spot that never got this fast was someone walking away. */
+    private static final float WALKING_MAX_MPS = 4.5f;
+    /** Missed miles are filled in only up to this far: further, the phone may have travelled another way. */
+    private static final double GAP_MAX_M = 48000;
+    /** From this far, ask Google for the road distance instead of a straight line. */
+    private static final double GAP_ROAD_FROM_M = 3200;
+    /** Leaving the parking spot and recording starting this far apart can't be the same drive. */
+    private static final long GAP_WINDOW_MS = 20 * 60 * 1000;
     /** Slower than this (about 7 mph) counts as stopped when deciding to split a drive. */
     private static final float STOPPED_SPEED_MPS = 3f;
 
@@ -52,6 +62,9 @@ public class DriveRecorderService extends Service {
     private boolean fuelChecked;
     private double notifiedMiles;
     private float lastSpeed;
+    private long lastFixAt;
+    /** Where the car was parked, when this drive started late enough to need filling in. */
+    private Location gapFrom;
     private long stoppedFor;
 
     static void start(Context c) {
@@ -91,6 +104,21 @@ public class DriveRecorderService extends Service {
         notifiedMiles = 0;
         begin();
         DriveNotify.post(this, DriveNotify.ID_RECORDING, DriveNotify.recording(this, 0));
+    }
+
+    static long currentStartedAt() {
+        return instance != null && instance.active != null ? instance.active.optLong("startedAt", 0) : 0;
+    }
+
+    /** Android confirmed this is driving, not someone walking out of the parking spot. */
+    static void confirmDriving(Context c) {
+        if (instance == null || instance.active == null) return;
+        try {
+            instance.active.put("confirmed", true);
+        } catch (Exception ignored) {
+            // A put on an existing object can't fail.
+        }
+        instance.persist();
     }
 
     /** Its buttons changed (rideshare: the shift was started or declined). */
@@ -154,7 +182,8 @@ public class DriveRecorderService extends Service {
         finalizeStored(this, -1);
         boolean continues = DrivePrefs.prefs(this).getBoolean("keepRecording", false);
         boolean personal = DrivePrefs.prefs(this).getBoolean("nextDrivePersonal", false);
-        DrivePrefs.prefs(this).edit().remove("keepRecording").remove("nextDrivePersonal").apply();
+        boolean fromParking = DrivePrefs.prefs(this).getBoolean("fromParking", false);
+        DrivePrefs.prefs(this).edit().remove("keepRecording").remove("nextDrivePersonal").remove("fromParking").apply();
         active = new JSONObject();
         try {
             active.put("id", UUID.randomUUID().toString());
@@ -163,9 +192,12 @@ public class DriveRecorderService extends Service {
             active.put("points", new JSONArray());
             if (continues) active.put("continues", true);
             if (personal) active.put("personal", true);
+            // Started by Android's driving signal, a button or a manual trip: known to be driving.
+            if (!fromParking) active.put("confirmed", true);
         } catch (Exception ignored) {
             // put() on fresh keys can't fail.
         }
+        gapFrom = missedStart(this);
         persist();
         DriveWidget.refresh(this);
         if (!DrivePrefs.hasBackgroundLocation(this)) {
@@ -188,7 +220,24 @@ public class DriveRecorderService extends Service {
     private void onLocation(Location loc) {
         if (active == null || !loc.hasAccuracy() || loc.getAccuracy() > MAX_ACCURACY_M) return;
         long now = System.currentTimeMillis();
-        lastSpeed = loc.hasSpeed() ? loc.getSpeed() : 0;
+        // Some fixes carry no speed: work it out from the last one.
+        float measured = loc.hasSpeed() ? loc.getSpeed()
+            : last != null && now > lastFixAt ? last.distanceTo(loc) / ((now - lastFixAt) / 1000f) : 0;
+        lastSpeed = measured;
+        lastFixAt = now;
+        if (measured > active.optDouble("maxSpeed", 0)) {
+            try {
+                active.put("maxSpeed", measured);
+            } catch (Exception ignored) {
+                // Unreachable for a double.
+            }
+            // Started by leaving the parking spot: this fast, it's a drive, so ask about it now.
+            if (measured >= DRIVING_SPEED_MPS && !active.optBoolean("confirmed", false)) {
+                confirmDriving(this);
+                DriveShift.askAboutDrive(this);
+            }
+        }
+        if (gapFrom != null) fillMissedStart(loc);
 
         if (last != null) {
             float step = last.distanceTo(loc);
@@ -234,6 +283,90 @@ public class DriveRecorderService extends Service {
             stoppedFor = parked;
             finish(true);
         }
+    }
+
+    /**
+     * The parking spot, if this drive started late: the car left it recently (the
+     * parking circle saw it go) but recording only began now.
+     */
+    private static Location missedStart(Context c) {
+        android.content.SharedPreferences p = DrivePrefs.prefs(c);
+        long leftAt = p.getLong("leftParkAt", 0);
+        p.edit().remove("leftParkAt").apply();
+        if (System.currentTimeMillis() - leftAt > GAP_WINDOW_MS) return null;
+        return parkSpot(c);
+    }
+
+    private static Location parkSpot(Context c) {
+        android.content.SharedPreferences p = DrivePrefs.prefs(c);
+        try {
+            Location spot = new Location("parked");
+            spot.setLatitude(Double.parseDouble(p.getString("parkLat", "")));
+            spot.setLongitude(Double.parseDouble(p.getString("parkLng", "")));
+            return spot;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * The parking circle saw the car leave only after Android's driving signal had
+     * already started this recording: the stretch before it is just as missing.
+     */
+    static void leftParkingWhileRecording(Context c) {
+        DriveRecorderService s = instance;
+        if (s == null || s.active == null || s.active.has("gapMiles")) return;
+        if (System.currentTimeMillis() - s.active.optLong("startedAt", 0) > GAP_WINDOW_MS) return;
+        Location from = parkSpot(c);
+        if (from == null) return;
+        JSONArray points = s.active.optJSONArray("points");
+        if (points == null || points.length() == 0) {
+            s.gapFrom = from; // No fix yet: the first one fills it.
+            return;
+        }
+        Location first = new Location("first");
+        first.setLatitude(points.optJSONArray(0).optDouble(0));
+        first.setLongitude(points.optJSONArray(0).optDouble(1));
+        s.gapFrom = from;
+        s.fillMissedStart(first);
+    }
+
+    /** First fix of a late start: add the stretch from the parking spot, which was driven but not recorded. */
+    private void fillMissedStart(Location loc) {
+        Location from = gapFrom;
+        gapFrom = null;
+        double gap = from.distanceTo(loc);
+        if (gap < 100 || gap > GAP_MAX_M) return;
+        String id = active.optString("id");
+        try {
+            active.put("miles", active.optDouble("miles", 0) + gap / METERS_PER_MILE);
+            active.put("gapMiles", Math.round(gap / METERS_PER_MILE * 100) / 100.0);
+            active.put("gapSource", "line");
+            JSONArray p = new JSONArray();
+            p.put(Math.round(from.getLatitude() * 1e5) / 1e5);
+            p.put(Math.round(from.getLongitude() * 1e5) / 1e5);
+            // The parking spot goes first: the route starts there.
+            JSONArray old = active.optJSONArray("points");
+            JSONArray points = new JSONArray().put(p);
+            for (int i = 0; old != null && i < old.length(); i++) points.put(old.get(i));
+            active.put("points", points);
+        } catch (Exception ignored) {
+            return;
+        }
+        persist();
+        if (gap < GAP_ROAD_FROM_M) return;
+        // A straight line undercounts a long stretch: use the road distance if Google gives one.
+        DriveRoutes.roadMeters(this, from.getLatitude(), from.getLongitude(), loc.getLatitude(), loc.getLongitude(), road -> {
+            if (active == null || !id.equals(active.optString("id")) || road <= gap || road > gap * 2.5) return;
+            try {
+                active.put("miles", active.optDouble("miles", 0) + (road - gap) / METERS_PER_MILE);
+                active.put("gapMiles", Math.round(road / METERS_PER_MILE * 100) / 100.0);
+                active.put("gapSource", "road");
+            } catch (Exception ignored) {
+                return;
+            }
+            persist();
+        });
     }
 
     private void addPoint(Location loc) {
@@ -284,8 +417,11 @@ public class DriveRecorderService extends Service {
             if (points != null && points.length() > 0 && DrivePrefs.stopChecks(c)) {
                 JSONArray end = points.getJSONArray(points.length() - 1);
                 FuelStops.scheduleCheck(c, end.getDouble(0), end.getDouble(1));
+                DriveGeofence.parked(c, end.getDouble(0), end.getDouble(1));
             }
-            boolean kept = drive.optDouble("miles", 0) >= MIN_DRIVE_MILES;
+            // Left the parking spot on foot: never confirmed as driving, never driving speed.
+            boolean walkedAway = !drive.optBoolean("confirmed", false) && drive.optDouble("maxSpeed", 0) < WALKING_MAX_MPS;
+            boolean kept = drive.optDouble("miles", 0) >= MIN_DRIVE_MILES && !walkedAway;
             DriveDay.pieceEnded(c, stoppedFor, kept);
             DriveShift.driveEnded(c);
             if (!kept) return;

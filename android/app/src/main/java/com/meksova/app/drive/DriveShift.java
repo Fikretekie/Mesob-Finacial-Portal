@@ -61,6 +61,10 @@ final class DriveShift {
         SharedPreferences p = DrivePrefs.prefs(c);
         if (!DrivePrefs.rideshare(c) || on(c) || !p.getBoolean("shiftReminder", true)) return;
         if (System.currentTimeMillis() < p.getLong("personalUntil", 0)) return;
+        // Once per drive: Android's signal and the recorder's own speed check can both ask.
+        long started = DriveRecorderService.currentStartedAt();
+        if (started > 0 && p.getLong("askedAt", 0) >= started) return;
+        p.edit().putLong("askedAt", System.currentTimeMillis()).apply();
         String today = MilesLog.key(System.currentTimeMillis());
         boolean firstToday = !today.equals(p.getString("driveAskSoundDay", ""));
         p.edit().putString("driveAskSoundDay", today).apply();

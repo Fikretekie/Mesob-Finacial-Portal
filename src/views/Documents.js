@@ -27,6 +27,7 @@ import { FaUpload, FaDownload, FaEye, FaTrash, FaCompressArrowsAlt } from "react
 import NotificationAlert from "react-notification-alert";
 import { apiUrl, ROUTES, S3_BUCKET_NAME } from "../config/api";
 import { authHeader } from "../utils/apiFetch";
+import { viewRole } from "utils/staffAccess";
 
 const DOCUMENT_DELETE_ACTION = ROUTES.DOCUMENT_DELETE_ACTION;
 
@@ -223,7 +224,7 @@ const Documents = () => {
   const [compressionModal, setCompressionModal] = useState(false);
   const [compressionInfo, setCompressionInfo] = useState(null); // { originalSize, compressedSize }
 
-  const userRole = parseInt(localStorage.getItem("role") || "1", 10);
+  const userRole = viewRole("1");
   const isAdminView = userRole === 0;
   const [selectedUserId, setSelectedUserId] = useState(
     () => localStorage.getItem("selectedUserId") || null

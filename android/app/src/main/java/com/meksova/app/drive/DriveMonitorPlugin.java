@@ -118,6 +118,8 @@ public class DriveMonitorPlugin extends Plugin {
         r.put("lastDriveAt", p.getLong("lastEnterAt", 0));
         r.put("lastMovedAt", p.getLong("lastMovedAt", 0));
         r.put("detectionSince", p.getLong("detectionSince", 0));
+        r.put("parkLat", p.getString("parkLat", ""));
+        r.put("parkLng", p.getString("parkLng", ""));
         r.put("lastSeenAt", p.getLong("lastSeenAt", 0));
         r.put("shiftOn", DriveShift.on(c));
         r.put("shiftAt", p.getLong("shiftAt", 0));
@@ -375,6 +377,14 @@ public class DriveMonitorPlugin extends Plugin {
                 call.reject(e.getMessage());
                 return;
             }
+        } else if ("parkHere".equals(event)) {
+            DriveGeofence.parked(c, call.getDouble("lat", 0.0), call.getDouble("lng", 0.0));
+        } else if ("leaveParking".equals(event)) {
+            // As if the parking circle had just seen the car leave.
+            DriveGeofence.leftParking(c);
+        } else if ("leftParkingAgo".equals(event)) {
+            // As if the parking circle had seen them leave this many minutes ago, without starting a drive.
+            DrivePrefs.prefs(c).edit().putLong("leftParkAt", System.currentTimeMillis() - call.getDouble("minutes", 5.0).longValue() * 60000).apply();
         } else if ("driveAskReset".equals(event)) {
             DrivePrefs.prefs(c).edit().remove("personalUntil").remove("driveAskSoundDay").remove("nextDrivePersonal").apply();
             DriveNotify.cancel(c, DriveNotify.ID_DRIVE_ASK);

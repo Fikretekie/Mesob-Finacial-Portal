@@ -174,7 +174,7 @@ final class FuelStops {
         return false;
     }
 
-    private static String placesKey(Context c) {
+    static String placesKey(Context c) {
         try {
             ApplicationInfo ai = c.getPackageManager().getApplicationInfo(c.getPackageName(), PackageManager.GET_META_DATA);
             String k = ai.metaData == null ? null : ai.metaData.getString("com.meksova.PLACES_KEY");

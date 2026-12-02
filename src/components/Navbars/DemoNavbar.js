@@ -28,6 +28,7 @@ import { stopDriveDetection } from "utils/driveMonitor";
 import { clearForSignOut } from "utils/authStorage";
 import { isAppShell } from "utils/appShell";
 import { getCustomerRoutes, adminRoutes } from "routes";
+import { viewRole } from "utils/staffAccess";
 
 function DemoNavbar(props) {
   const { t } = useTranslation();
@@ -61,7 +62,7 @@ function DemoNavbar(props) {
   const [trialEndDate, setTrialEndDate] = useState(null);
   const [scheduleCount, setScheduleCount] = useState(1);
 
-  const userRole = parseInt(localStorage.getItem("role"));
+  const userRole = viewRole();
   // On the admin side the console has its own tools; customer-app controls
   // (business switcher, report/transaction buttons) would act on nothing.
   const inConsole = location.pathname.startsWith("/admin");

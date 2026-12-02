@@ -34,6 +34,7 @@ import { Capacitor } from "@capacitor/core";
 import { saveFile } from "utils/saveFile";
 import AppPreferences from "components/AppPreferences";
 import { isAppShell } from "utils/appShell";
+import { viewRole } from "utils/staffAccess";
 
 // Currency options sorted by name, for the Account profile selector.
 const CURRENCY_OPTIONS = Object.keys(currencies)
@@ -71,7 +72,7 @@ function UserPage() {
   const [cancelLoading, setCancelLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const userRole = parseInt(localStorage.getItem("role") || "1");
+  const userRole = viewRole("1");
 
   /** Profile layout: tabs overflow horizontally on small phones — stack + tighten padding */
   const [viewportWidth, setViewportWidth] = useState(

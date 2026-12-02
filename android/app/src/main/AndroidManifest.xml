@@ -62,6 +62,7 @@
         <receiver android:name=".drive.DriveActionReceiver" android:exported="false" />
         <receiver android:name=".drive.FuelCheckReceiver" android:exported="false" />
         <receiver android:name=".drive.DriveDay" android:exported="false" />
+        <receiver android:name=".drive.DriveGeofence" android:exported="false" />
         <!-- Exported because the Bluetooth stack sends these; both are protected system broadcasts. -->
         <receiver android:name=".drive.DriveVehicle" android:exported="true">
             <intent-filter>

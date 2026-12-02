@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import { isAppShell } from "utils/appShell";
 import { getSiteConfig, isFeatureOn } from "utils/siteConfig";
+import { viewRole } from "utils/staffAccess";
 
 // Each view is code-split into its own chunk (React.lazy) so visiting a page
 // only downloads that page's JS, instead of shipping the whole app up front.
@@ -106,7 +107,7 @@ const adminRoutes = [
 // after login are reflected without a full page reload.
 const getCustomerRoutes = () => {
   const site = getSiteConfig();
-  const userRole = parseInt(localStorage.getItem("role"), 10);
+  const userRole = viewRole();
   const userBusinessType = localStorage.getItem("businessType");
   return [
   {

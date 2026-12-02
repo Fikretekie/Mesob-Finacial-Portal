@@ -63,6 +63,7 @@ import DriveReviewBanner from "components/DriveReviewBanner";
 import ShiftCard from "components/ShiftCard";
 import SetupCard from "components/SetupCard";
 import DeductionCard from "components/DeductionCard";
+import { viewRole } from "utils/staffAccess";
 
 // User's display-currency symbol (e.g. "$", "Br"). Module-scope so chart option
 // builders and formatters outside the component can use it too; read from the
@@ -311,7 +312,7 @@ function Dashboard() {
   const [loadingCompanyName, setLoadingCompanyName] = useState(false);
   const [loadingSubscription, setLoadingSubscription] = useState(false);
   const persistedUserId = localStorage.getItem("selectedUserId");
-  const userRole = parseInt(localStorage.getItem("role"));
+  const userRole = viewRole();
   const { t } = useTranslation();
   const [selectedUserId, setSelectedUserId] = useState(persistedUserId || null);
   const navigate = useNavigate();

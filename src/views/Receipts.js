@@ -33,6 +33,7 @@ import { useTranslation } from "react-i18next";
 import { isAppShell } from "utils/appShell";
 import { formatMoney } from "utils/currency";
 import AppListSkeleton from "components/AppListSkeleton";
+import { viewRole } from "utils/staffAccess";
 
 const Receipts = ({ selectedUser }) => {
   const { t } = useTranslation();
@@ -50,7 +51,7 @@ const Receipts = ({ selectedUser }) => {
   const [disabled, setDisabled] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState(null);
   const [users, setUsers] = useState([]);
-  const userRole = parseInt(localStorage.getItem("role") || 1);
+  const userRole = viewRole("1");
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const appShell = isAppShell();
   const [preset, setPreset] = useState("all");

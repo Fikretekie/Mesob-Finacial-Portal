@@ -58,6 +58,7 @@ import {
   getBalanceCardStyle,
   getNetIncomeColor,
 } from "utils/financialColors";
+import { viewRole } from "utils/staffAccess";
 
 const SUBSCRIPTION_ROUTE = "/customer/subscription";
 const SUBSCRIPTION_UPDATE_HINT = "Subscription update needed";
@@ -206,7 +207,7 @@ const MesobFinancial2 = () => {
   const [paymentMode, setPaymentMode] = useState(null);
   const [unpaidTransactions, setUnpaidTransactions] = useState([]);
   const [users, setUsers] = useState([]);
-  const userRole = parseInt(localStorage.getItem("role"));
+  const userRole = viewRole();
   const [selectedUnpaidTransaction, setSelectedUnpaidTransaction] = useState(null);
   const [initialBalance, setInitialBalance] = useState(0);
   const [initialvalueableItems, setvalueableItems] = useState(0);

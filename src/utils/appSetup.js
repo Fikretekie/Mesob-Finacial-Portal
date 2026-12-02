@@ -29,6 +29,11 @@ export const detectionLooksStale = (status) =>
   !!status.detectionSince &&
   Date.now() - Math.max(status.detectionSince, status.lastDriveAt || 0) >= DETECTION_STALE_MS;
 
-/** What tracking still needs. Battery isn't here: drives usually still record without it. */
+/** What tracking still needs. A restricted battery delays Android's driving signal, so drives start late. */
 export const trackingIncomplete = (status, settings) =>
-  !settings.enabled || !status.activity || !status.location || !status.backgroundLocation || !status.notifications;
+  !settings.enabled ||
+  !status.activity ||
+  !status.location ||
+  !status.backgroundLocation ||
+  !status.notifications ||
+  status.batteryUnrestricted === false;

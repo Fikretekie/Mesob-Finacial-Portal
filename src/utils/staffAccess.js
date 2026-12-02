@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { isAppShell } from "./appShell";
 
 // Roles: 0 = super admin (owner), 1 = customer without billing, 2 = customer,
 // 3 = staff. Staff get only the console, limited to the permissions below.
@@ -62,12 +63,24 @@ export const storePerms = (perms) => {
 /** Where a signed-in account lands after login. */
 export const homePathForRole = (role) => {
   const r = Number(role);
-  if (r === 0) return "/admin/console";
+  // The phone app is for running the business: the owner console stays on the website.
+  if (r === 0) return isAppShell() ? "/customer/dashboard" : "/admin/console";
   if (r === STAFF_ROLE) return "/admin/console";
   return "/customer/dashboard";
 };
 
 export const currentRole = () => parseInt(localStorage.getItem("role"), 10);
+
+/**
+ * The role the screens act on. In the phone app the owner runs their own
+ * business like any customer: no user picker, no admin controls. The console
+ * and those tools stay on the website.
+ */
+export const viewRole = (fallback) => {
+  const stored = localStorage.getItem("role");
+  const role = parseInt(stored == null ? fallback : stored, 10);
+  return role === 0 && isAppShell() ? 2 : role;
+};
 
 /**
  * Access for the signed-in console user. `preview` lets the owner see the
