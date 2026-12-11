@@ -48,7 +48,10 @@
     "recordedTransactions": "Transacciones registradas",
     "Total Revenue": "Ingresos totales",
     "thirtyPercentCashOnHandLabel": "30% del efectivo disponible",
-    "changeVsLastMonth": "{{change}} frente al mes pasado"
+    "changeVsLastMonth": "{{change}} frente al mes pasado",
+    "negativeCashWarning": "El efectivo disponible es negativo: registraste más salidas que entradas. Revisa si falta un depósito o hay un movimiento mal clasificado.",
+    "cogs": "Costo de la mercancía vendida",
+    "depreciation": "Depreciación"
   },
   "financialReport": {
     "title": "Informe Financiero",
@@ -221,7 +224,24 @@
     "totalOtherExpense": "Total de otros gastos",
     "totalOtherIncome": "Total de otros ingresos",
     "logFuelForIfta": "Registrar combustible para IFTA (opcional)",
-    "logFuelHint": "Añade el estado y los galones para que este combustible cuente en tu informe IFTA."
+    "logFuelHint": "Añade el estado y los galones para que este combustible cuente en tu informe IFTA.",
+    "errorFetchingUsers": "Error al obtener los usuarios",
+    "depreciationExpense": "Gasto por depreciación",
+    "agingCurrent": "Al día (0–30 días)",
+    "aging31": "31–60 días",
+    "aging61": "61–90 días",
+    "aging90": "Más de 90 días (vencido)",
+    "apAging": "Facturas sin pagar por antigüedad",
+    "openingInventory": "Inventario inicial (del perfil)",
+    "lessDepreciation": "Menos: Depreciación",
+    "beginningEquityNote": "Tu capital inicial: efectivo inicial + bienes − deudas que indicaste en tu perfil.",
+    "interestPortion": "Parte de intereses (opcional)",
+    "interestPortionHint": "Solo los intereses son un gasto del negocio. El resto reduce el saldo del préstamo y no se registra como gasto.",
+    "depreciation": "Depreciación",
+    "straightLine": "Lineal (repartido en la vida útil)",
+    "section179": "Sección 179 (deducción total el primer año)",
+    "usefulLife": "Vida útil (años)",
+    "depreciationHint": "Reparte el costo del activo durante su vida útil o lo deduce todo este año (Sección 179)."
   },
   "receipts": {
     "title": "Recibos",
@@ -286,7 +306,9 @@
     "download": "Descargar",
     "noBackups": "No hay archivos CSV de respaldo disponibles.",
     "savedSuccess": "¡CSV guardado en S3 con éxito!",
-    "saveFailed": "Error al guardar CSV en S3."
+    "saveFailed": "Error al guardar CSV en S3.",
+    "limitReached": "Alcanzaste el límite de descargas. Inténtalo más tarde.",
+    "errorSaving": "No se pudo guardar el archivo de respaldo. Inténtalo de nuevo."
   },
   "subscription": {
     "title": "Planes de Suscripción",
@@ -535,7 +557,8 @@
     "cancel": "Cancelar",
     "errorFetchingUsers": "Error al obtener usuarios",
     "total": "Total",
-    "enterManually": "Ingresar manualmente"
+    "enterManually": "Ingresar manualmente",
+    "account": "Cuenta"
   },
   "pdf": {
     "financialExecutiveReport": "INFORME FINANCIERO EJECUTIVO",
@@ -1110,7 +1133,15 @@
     "autoSyncHint": "Agrega nuevas transacciones automáticamente, sin revisión",
     "reviewAllN": "Revisar todas ({{n}})",
     "viewAll": "Ver todas",
-    "recentActivity": "Recientes"
+    "recentActivity": "Recientes",
+    "squareSynced": "Sincronizado: se importaron {{count}} pagos nuevos.",
+    "squareSynced_one": "Sincronizado: se importó 1 pago nuevo.",
+    "squareImported": "¡Conectado! Se importaron {{count}} pagos de Square.",
+    "squareImported_one": "¡Conectado! Se importó 1 pago de Square.",
+    "squareConnected": "Square conectado y sincronizado.",
+    "squareError": "No se pudo terminar de conectar Square. Inténtalo de nuevo.",
+    "squareSyncedNone": "Sincronizado. No hay pagos nuevos.",
+    "syncNow": "Sincronizar ahora"
   },
   "transactionReview": {
     "title": "Revisar transacciones",
@@ -1136,7 +1167,9 @@
     },
     "noBankTitle": "No hay banco conectado",
     "noBankText": "Conecta tu tarjeta bancaria y los nuevos cargos aparecerán aquí para que los revises.",
-    "connectBank": "Conectar tu banco"
+    "connectBank": "Conectar tu banco",
+    "caughtUpTitle": "¡Todo al día!",
+    "caughtUpText": "No hay transacciones nuevas para revisar por ahora. Vuelve después de la próxima sincronización con tu banco."
   },
   "help": {
     "title": "Ayuda y soporte",
@@ -1667,7 +1700,7 @@
     "notificationsBody": "Para preguntarte por tus paradas y recordarte escanear recibos.",
     "notificationsBodyOther": "Para recordarte fechas de impuestos y recibos.",
     "batteryTitle": "Mantén el seguimiento activo",
-    "batteryBody": "Android puede detener apps en segundo plano para ahorrar batería. En ajustes, toca Batería y elige Sin restricciones.",
+    "batteryBody": "Android puede pausar las apps en segundo plano para ahorrar batería, y entonces los viajes empiezan tarde. Toca Permitir y luego Permitir otra vez en la ventana de Android.",
     "truckTitle": "Vincula tu camión",
     "truckBody": "Opcional. Si tu teléfono se conecta al Bluetooth del camión, la mayoría de los viajes se clasifican solos.",
     "shiftTitle": "Inicia un turno cuando trabajes",
@@ -1679,6 +1712,20 @@
     "cardTitle": "El seguimiento de millas no está completo",
     "cardSub": "Es posible que tus millas no se graben. Toca para terminar.",
     "staleTitle": "Ningún viaje detectado en una semana",
-    "staleSub": "Si has conducido, toca para revisar los ajustes del teléfono."
+    "staleSub": "Si has conducido, toca para revisar los ajustes del teléfono.",
+    "hintBattery": "Toca Uso de batería de la app y luego Sin restricciones.",
+    "hintMotion": "Toca Permisos y permite Ubicación y Actividad física.",
+    "hintBackground": "Toca Permisos, luego Ubicación, y elige Permitir todo el tiempo.",
+    "hintNotifications": "Toca Notificaciones y actívalas.",
+    "batteryGuide1": "En la página que se abre, toca Uso de batería de la app (en algunos teléfonos se llama Batería).",
+    "batteryGuide2": "Si ves Permitir uso en segundo plano, tócalo. Luego elige Sin restricciones y vuelve a Meksova.",
+    "missing": {
+      "tracking": "Activa el seguimiento",
+      "motion": "Permite movimiento y ubicación",
+      "background": "Permite la ubicación todo el tiempo",
+      "notifications": "Activa las notificaciones",
+      "battery": "Pon la batería en Sin restricciones"
+    },
+    "batteryBodySettings": "La ventana de Android no lo activó. Puedes hacerlo en ajustes con unos toques:"
   }
 }

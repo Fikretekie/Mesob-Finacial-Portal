@@ -48,7 +48,10 @@
     "recordedTransactions": "የተመዘገቡ ግብይቶች",
     "Total Revenue": "ጠቅላላ ገቢ",
     "thirtyPercentCashOnHandLabel": "በእጅ ካለው ጥሬ ገንዘብ 30%",
-    "changeVsLastMonth": "{{change}} ካለፈው ወር ጋር"
+    "changeVsLastMonth": "{{change}} ካለፈው ወር ጋር",
+    "negativeCashWarning": "በእጅ ያለው ጥሬ ገንዘብ ከዜሮ በታች ነው — ከገባው በላይ የወጣ ገንዘብ መዝግበዋል። የጎደለ ገቢ ወይም በተሳሳተ ምድብ የገባ መዝገብ ካለ ያረጋግጡ።",
+    "cogs": "የተሸጡ ሸቀጦች ዋጋ",
+    "depreciation": "እሴት መቀነስ"
   },
   "financialReport": {
     "title": "የፋይናንስ ሪፖርት",
@@ -221,7 +224,24 @@
     "totalOtherExpense": "ጠቅላላ ሌላ ወጪ",
     "totalOtherIncome": "ጠቅላላ ሌላ ገቢ",
     "logFuelForIfta": "ለIFTA ነዳጅ ይመዝግቡ (አማራጭ)",
-    "logFuelHint": "ይህ ነዳጅ በIFTA ሪፖርትዎ ውስጥ እንዲቆጠር ግዛቱንና ጋሎኑን ያክሉ።"
+    "logFuelHint": "ይህ ነዳጅ በIFTA ሪፖርትዎ ውስጥ እንዲቆጠር ግዛቱንና ጋሎኑን ያክሉ።",
+    "errorFetchingUsers": "ተጠቃሚዎችን ማምጣት አልተቻለም",
+    "depreciationExpense": "የእሴት መቀነስ ወጪ",
+    "agingCurrent": "ወቅታዊ (0–30 ቀናት)",
+    "aging31": "31–60 ቀናት",
+    "aging61": "61–90 ቀናት",
+    "aging90": "ከ90 ቀናት በላይ (ጊዜው ያለፈ)",
+    "apAging": "ያልተከፈሉ ሂሳቦች በቆይታቸው",
+    "openingInventory": "የመጀመሪያ ክምችት (ከመገለጫ)",
+    "lessDepreciation": "ሲቀነስ፦ እሴት መቀነስ",
+    "beginningEquityNote": "የመጀመሪያ ድርሻዎ፦ በመገለጫዎ ያስገቡት የመነሻ ጥሬ ገንዘብ + ንብረቶች − ዕዳዎች።",
+    "interestPortion": "የወለድ ድርሻ (አማራጭ)",
+    "interestPortionHint": "የንግድ ወጪ የሚሆነው ወለዱ ብቻ ነው። ቀሪው የብድር ቀሪ ሂሳብዎን ይቀንሳል እንጂ እንደ ወጪ አይመዘገብም።",
+    "depreciation": "እሴት መቀነስ",
+    "straightLine": "ቀጥተኛ መስመር (በአገልግሎት ዘመኑ የሚከፋፈል)",
+    "section179": "ክፍል 179 (በመጀመሪያው ዓመት ሙሉ በሙሉ የሚቀነስ)",
+    "usefulLife": "የአገልግሎት ዘመን (ዓመታት)",
+    "depreciationHint": "የንብረቱን ዋጋ በአገልግሎት ዘመኑ ያከፋፍላል፣ ወይም በዚህ ዓመት ሙሉ በሙሉ ይቀንሰዋል (ክፍል 179)።"
   },
   "receipts": {
     "title": "ደረሰኞች",
@@ -286,7 +306,9 @@
     "download": "አውርድ",
     "noBackups": "ምንም የመጠባበቂያ CSV ፋይሎች የሉም።",
     "savedSuccess": "CSV በS3 ላይ በተሳካ ሁኔታ ተቀምጧል!",
-    "saveFailed": "CSV ወደ S3 ማስቀመጥ አልተሳካም።"
+    "saveFailed": "CSV ወደ S3 ማስቀመጥ አልተሳካም።",
+    "limitReached": "የማውረድ ገደብ ላይ ደርሰዋል። እባክዎ ቆይተው ይሞክሩ።",
+    "errorSaving": "የመጠባበቂያ ፋይሉን ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
   },
   "subscription": {
     "title": "የደንበኝነት ምዝገባ እቅዶች",
@@ -535,7 +557,8 @@
     "cancel": "ይሰርዙ",
     "errorFetchingUsers": "ተጠቃሚዎችን ማምጣት አልተሳካም",
     "total": "ጠቅላላ",
-    "enterManually": "በእጅ ያስገቡ"
+    "enterManually": "በእጅ ያስገቡ",
+    "account": "መለያ"
   },
   "pdf": {
     "financialExecutiveReport": "የፋይናንስ አስፈጻሚ ሪፖርት",
@@ -1110,7 +1133,15 @@
     "autoSyncHint": "አዳዲስ ግብይቶችን ያለግምገማ በራስ-ሰር ያክሉ",
     "reviewAllN": "ሁሉንም {{n}} ይገምግሙ",
     "viewAll": "ሁሉንም ይመልከቱ",
-    "recentActivity": "የቅርብ ጊዜ"
+    "recentActivity": "የቅርብ ጊዜ",
+    "squareSynced": "ተመሳስሏል — {{count}} አዲስ ክፍያዎች ገብተዋል።",
+    "squareSynced_one": "ተመሳስሏል — 1 አዲስ ክፍያ ገብቷል።",
+    "squareImported": "ተገናኝቷል! {{count}} የSquare ክፍያዎች ገብተዋል።",
+    "squareImported_one": "ተገናኝቷል! 1 የSquare ክፍያ ገብቷል።",
+    "squareConnected": "Square ተገናኝቷል፣ ተመሳስሏልም።",
+    "squareError": "Squareን ማገናኘት አልተጠናቀቀም። እባክዎ እንደገና ይሞክሩ።",
+    "squareSyncedNone": "ተመሳስሏል። አዲስ ክፍያ የለም።",
+    "syncNow": "አሁን አመሳስል"
   },
   "transactionReview": {
     "title": "ግብይቶችን ይገምግሙ",
@@ -1136,7 +1167,9 @@
     },
     "noBankTitle": "ምንም ባንክ አልተገናኘም",
     "noBankText": "የባንክ ካርድዎን ያገናኙ፤ አዳዲስ ክፍያዎች እንዲገመግሟቸው እዚህ ይታያሉ።",
-    "connectBank": "ባንክዎን ያገናኙ"
+    "connectBank": "ባንክዎን ያገናኙ",
+    "caughtUpTitle": "ሁሉም ተጠናቋል!",
+    "caughtUpText": "አሁን የሚገመገም አዲስ ግብይት የለም። ከሚቀጥለው የባንክ ማመሳሰል በኋላ ይመለሱ።"
   },
   "help": {
     "title": "እገዛ እና ድጋፍ",
@@ -1667,7 +1700,7 @@
     "notificationsBody": "ስለ ማቆሚያዎችዎ ለመጠየቅና ደረሰኞችን እንዲያስገቡ ለማስታወስ።",
     "notificationsBodyOther": "ስለ ግብር ቀኖችና ደረሰኞች ለማስታወስ።",
     "batteryTitle": "ክትትሉ እንዲቀጥል ያድርጉ",
-    "batteryBody": "Android ባትሪ ለመቆጠብ መተግበሪያዎችን ከበስተጀርባ ሊያቆም ይችላል። በቅንብሮች ባትሪን ይንኩ፣ ከዚያ Unrestrictedን ይምረጡ።",
+    "batteryBody": "Android ባትሪ ለመቆጠብ መተግበሪያዎችን ከበስተጀርባ ሊያቆም ይችላል፣ ያኔ ጉዞዎች ዘግይተው ይጀምራሉ። ፍቀድን ይንኩ፣ ከዚያ በAndroid መስኮት ላይ እንደገና ፍቀድን ይንኩ።",
     "truckTitle": "የጭነት መኪናዎን ያገናኙ",
     "truckBody": "አማራጭ። ስልክዎ ከመኪናው ብሉቱዝ ጋር ከተገናኘ አብዛኞቹ ጉዞዎች ራሳቸው ይለያሉ።",
     "shiftTitle": "ሲሠሩ ፈረቃ ይጀምሩ",
@@ -1679,6 +1712,20 @@
     "cardTitle": "የማይል ክትትል ሙሉ በሙሉ አልበራም",
     "cardSub": "ማይሎችዎ ላይቀረጹ ይችላሉ። ማዋቀሩን ለመጨረስ ይንኩ።",
     "staleTitle": "ለአንድ ሳምንት ምንም ጉዞ አልታወቀም",
-    "staleSub": "ነድተው ከሆነ የስልክዎን ቅንብሮች ለመፈተሽ ይንኩ።"
+    "staleSub": "ነድተው ከሆነ የስልክዎን ቅንብሮች ለመፈተሽ ይንኩ።",
+    "hintBattery": "App battery usage ይንኩ፣ ከዚያ Unrestricted።",
+    "hintMotion": "ፈቃዶችን ይንኩ፣ ከዚያ አካባቢን እና የአካል እንቅስቃሴን ይፍቀዱ።",
+    "hintBackground": "ፈቃዶችን ይንኩ፣ ከዚያ አካባቢን፣ ከዚያ ሁልጊዜ ፍቀድን ይምረጡ።",
+    "hintNotifications": "ማሳወቂያዎችን ይንኩ እና ያብሯቸው።",
+    "batteryGuide1": "በሚከፈተው ገጽ ላይ App battery usage ይንኩ (በአንዳንድ ስልኮች ባትሪ ይባላል)።",
+    "batteryGuide2": "Allow background usage ካዩ ይንኩት። ከዚያ Unrestrictedን ይምረጡ እና ወደ Meksova ይመለሱ።",
+    "missing": {
+      "tracking": "ክትትልን ያብሩ",
+      "motion": "እንቅስቃሴ እና አካባቢን ይፍቀዱ",
+      "background": "አካባቢን ሁልጊዜ ይፍቀዱ",
+      "notifications": "ማሳወቂያዎችን ያብሩ",
+      "battery": "ባትሪን ወደ Unrestricted ያድርጉ"
+    },
+    "batteryBodySettings": "የAndroid መስኮት አላበራውም። በቅንብሮች ውስጥ በጥቂት ንክኪዎች ማድረግ ይችላሉ፦"
   }
 }

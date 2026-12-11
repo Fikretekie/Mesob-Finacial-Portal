@@ -48,7 +48,10 @@
     "noExpenses": "No expenses yet.",
     "status": "Status",
     "recordedTransactions": "Recorded transactions",
-    "changeVsLastMonth": "{{change}} vs last month"
+    "changeVsLastMonth": "{{change}} vs last month",
+    "negativeCashWarning": "Cash on hand is negative — you've recorded more money out than in. Check for a missing deposit or a miscategorized entry.",
+    "cogs": "Cost of goods sold",
+    "depreciation": "Depreciation"
   },
   "financialReport": {
     "title": "Financial Report",
@@ -221,7 +224,24 @@
     "profitOnThisSale": "Profit on this sale",
     "lossOnThisSale": "Loss on this sale",
     "logFuelForIfta": "Log fuel for IFTA (optional)",
-    "logFuelHint": "Add the state and gallons so this fuel counts toward your IFTA report."
+    "logFuelHint": "Add the state and gallons so this fuel counts toward your IFTA report.",
+    "errorFetchingUsers": "Error fetching users",
+    "depreciationExpense": "Depreciation expense",
+    "agingCurrent": "Current (0–30 days)",
+    "aging31": "31–60 days",
+    "aging61": "61–90 days",
+    "aging90": "90+ days (overdue)",
+    "apAging": "Unpaid bills by age",
+    "openingInventory": "Opening inventory (from profile)",
+    "lessDepreciation": "Less: Depreciation",
+    "beginningEquityNote": "Your opening stake: starting cash + items − debts you set in your profile.",
+    "interestPortion": "Interest portion (optional)",
+    "interestPortionHint": "Only the interest is a business expense. The rest reduces your loan balance and isn't expensed.",
+    "depreciation": "Depreciation",
+    "straightLine": "Straight-line (spread over useful life)",
+    "section179": "Section 179 (full write-off in year one)",
+    "usefulLife": "Useful life (years)",
+    "depreciationHint": "Spreads the asset's cost across its life, or writes it all off this year (Section 179)."
   },
   "receipts": {
     "title": "Receipts",
@@ -286,7 +306,9 @@
     "download": "Download",
     "noBackups": "No backup CSV files available.",
     "savedSuccess": "CSV saved to S3 successfully!",
-    "saveFailed": "Failed to save CSV to S3."
+    "saveFailed": "Failed to save CSV to S3.",
+    "limitReached": "You've reached the download limit. Please try again later.",
+    "errorSaving": "Couldn't save the backup file. Please try again."
   },
   "subscription": {
     "title": "Subscription Plans",
@@ -535,7 +557,8 @@
     "cancel": "Cancel",
     "errorFetchingUsers": "Error fetching users",
     "total": "Total",
-    "enterManually": "Enter Manually"
+    "enterManually": "Enter Manually",
+    "account": "Account"
   },
   "pdf": {
     "financialExecutiveReport": "FINANCIAL EXECUTIVE REPORT",
@@ -648,7 +671,15 @@
     "nameDocumentEmpty": "Please enter a file name.",
     "uploadConfirm": "Upload",
     "subtitleCompress": "Large images will be automatically compressed.",
-    "fileTooBigNonImage": "File too large ({{size}}). {{type}} files cannot be compressed automatically. Please reduce the file size to under {{max}} MB before uploading."
+    "fileTooBigNonImage": "File too large ({{size}}). {{type}} files cannot be compressed automatically. Please reduce the file size to under {{max}} MB before uploading.",
+    "compressionFailed": "Couldn't shrink the image below {{max}} MB. Try a smaller file.",
+    "compressionError": "Compression failed. Please try again.",
+    "compressing": "Compressing image…",
+    "compressionDone": "Compression complete",
+    "originalSize": "Original size",
+    "compressedSize": "Compressed size",
+    "compressionHint": "Reducing the file size while keeping the quality…",
+    "compressionSuccessHint": "Ready to upload. You can rename the file below."
   },
   "mileageTracker": {
     "startTrip": "Start Trip",
@@ -1102,7 +1133,15 @@
     "autoSyncHint": "Add new transactions automatically, no review needed",
     "reviewAllN": "Review all {{n}}",
     "viewAll": "View all",
-    "recentActivity": "Recent"
+    "recentActivity": "Recent",
+    "squareSynced": "Synced — imported {{count}} new payments.",
+    "squareSynced_one": "Synced — imported 1 new payment.",
+    "squareImported": "Connected! Imported {{count}} Square payments.",
+    "squareImported_one": "Connected! Imported 1 Square payment.",
+    "squareConnected": "Square connected and synced.",
+    "squareError": "Couldn't finish connecting Square. Please try again.",
+    "squareSyncedNone": "Synced. No new payments.",
+    "syncNow": "Sync now"
   },
   "transactionReview": {
     "title": "Review transactions",
@@ -1661,7 +1700,7 @@
     "notificationsBody": "So we can ask about your stops and remind you to scan receipts.",
     "notificationsBodyOther": "So we can remind you about tax deadlines and receipts.",
     "batteryTitle": "Keep tracking running",
-    "batteryBody": "Android may stop apps in the background to save battery. In settings, tap Battery, then choose Unrestricted.",
+    "batteryBody": "Android may pause apps in the background to save battery, and then drives start late. Tap Allow, then Allow again on Android's pop-up.",
     "truckTitle": "Link your truck",
     "truckBody": "Optional. If your phone connects to your truck's Bluetooth, most drives sort themselves.",
     "shiftTitle": "Start a shift when you work",
@@ -1673,6 +1712,20 @@
     "cardTitle": "Mileage tracking isn't fully on",
     "cardSub": "Your miles may not be recording. Tap to finish setup.",
     "staleTitle": "No drives noticed for a week",
-    "staleSub": "If you've been driving, tap to check your phone's settings."
+    "staleSub": "If you've been driving, tap to check your phone's settings.",
+    "hintBattery": "Tap App battery usage, then Unrestricted.",
+    "hintMotion": "Tap Permissions, then allow Location and Physical activity.",
+    "hintBackground": "Tap Permissions, then Location, then choose Allow all the time.",
+    "hintNotifications": "Tap Notifications and turn them on.",
+    "batteryGuide1": "On the page that opens, tap App battery usage (on some phones it's called Battery).",
+    "batteryGuide2": "If you see Allow background usage, tap it. Then choose Unrestricted and come back to Meksova.",
+    "missing": {
+      "tracking": "Turn on tracking",
+      "motion": "Allow motion and location",
+      "background": "Allow location all the time",
+      "notifications": "Turn on notifications",
+      "battery": "Set battery to Unrestricted"
+    },
+    "batteryBodySettings": "Android's pop-up didn't turn it on. You can do it in settings in a few taps:"
   }
 }

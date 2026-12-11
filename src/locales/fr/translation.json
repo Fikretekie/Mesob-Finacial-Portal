@@ -48,7 +48,10 @@
     "recordedTransactions": "Transactions enregistrées",
     "Total Revenue": "Revenu total",
     "thirtyPercentCashOnHandLabel": "30 % de la trésorerie disponible",
-    "changeVsLastMonth": "{{change}} par rapport au mois dernier"
+    "changeVsLastMonth": "{{change}} par rapport au mois dernier",
+    "negativeCashWarning": "La trésorerie est négative : vous avez enregistré plus de sorties que d'entrées. Vérifiez s'il manque un dépôt ou si une écriture est mal classée.",
+    "cogs": "Coût des marchandises vendues",
+    "depreciation": "Amortissement"
   },
   "financialReport": {
     "title": "Rapport Financier",
@@ -221,7 +224,24 @@
     "totalOtherExpense": "Total des autres charges",
     "totalOtherIncome": "Total des autres revenus",
     "logFuelForIfta": "Enregistrer le carburant pour l IFTA (facultatif)",
-    "logFuelHint": "Ajoutez l État et les gallons pour que ce carburant compte dans votre rapport IFTA."
+    "logFuelHint": "Ajoutez l État et les gallons pour que ce carburant compte dans votre rapport IFTA.",
+    "errorFetchingUsers": "Erreur lors du chargement des utilisateurs",
+    "depreciationExpense": "Dotation aux amortissements",
+    "agingCurrent": "Courant (0–30 jours)",
+    "aging31": "31–60 jours",
+    "aging61": "61–90 jours",
+    "aging90": "90+ jours (en retard)",
+    "apAging": "Factures impayées par ancienneté",
+    "openingInventory": "Stock d'ouverture (du profil)",
+    "lessDepreciation": "Moins : Amortissement",
+    "beginningEquityNote": "Votre apport de départ : trésorerie initiale + biens − dettes indiqués dans votre profil.",
+    "interestPortion": "Part des intérêts (facultatif)",
+    "interestPortionHint": "Seuls les intérêts sont une charge de l'entreprise. Le reste réduit le solde du prêt et n'est pas passé en charge.",
+    "depreciation": "Amortissement",
+    "straightLine": "Linéaire (réparti sur la durée d'utilisation)",
+    "section179": "Section 179 (déduction totale la première année)",
+    "usefulLife": "Durée d'utilisation (années)",
+    "depreciationHint": "Répartit le coût du bien sur sa durée d'utilisation, ou le déduit entièrement cette année (Section 179)."
   },
   "receipts": {
     "title": "Reçus",
@@ -286,7 +306,9 @@
     "download": "Télécharger",
     "noBackups": "Aucun fichier CSV de sauvegarde disponible.",
     "savedSuccess": "CSV enregistré sur S3 avec succès !",
-    "saveFailed": "Échec de l'enregistrement du CSV sur S3."
+    "saveFailed": "Échec de l'enregistrement du CSV sur S3.",
+    "limitReached": "Vous avez atteint la limite de téléchargements. Réessayez plus tard.",
+    "errorSaving": "Impossible d'enregistrer le fichier de sauvegarde. Veuillez réessayer."
   },
   "subscription": {
     "title": "Plans d'Abonnement",
@@ -535,7 +557,8 @@
     "cancel": "Annuler",
     "errorFetchingUsers": "Erreur lors de la récupération des utilisateurs",
     "total": "Total",
-    "enterManually": "Entrer manuellement"
+    "enterManually": "Entrer manuellement",
+    "account": "Compte"
   },
   "pdf": {
     "financialExecutiveReport": "RAPPORT FINANCIER EXÉCUTIF",
@@ -1110,7 +1133,15 @@
     "autoSyncHint": "Ajoute les nouvelles transactions automatiquement, sans révision",
     "reviewAllN": "Vérifier les {{n}}",
     "viewAll": "Tout voir",
-    "recentActivity": "Récents"
+    "recentActivity": "Récents",
+    "squareSynced": "Synchronisé : {{count}} nouveaux paiements importés.",
+    "squareSynced_one": "Synchronisé : 1 nouveau paiement importé.",
+    "squareImported": "Connecté ! {{count}} paiements Square importés.",
+    "squareImported_one": "Connecté ! 1 paiement Square importé.",
+    "squareConnected": "Square connecté et synchronisé.",
+    "squareError": "Impossible de terminer la connexion à Square. Veuillez réessayer.",
+    "squareSyncedNone": "Synchronisé. Aucun nouveau paiement.",
+    "syncNow": "Synchroniser"
   },
   "transactionReview": {
     "title": "Examiner les transactions",
@@ -1136,7 +1167,9 @@
     },
     "noBankTitle": "Aucune banque connectée",
     "noBankText": "Connectez votre carte bancaire et les nouvelles dépenses s'afficheront ici pour que vous les vérifiiez.",
-    "connectBank": "Connecter votre banque"
+    "connectBank": "Connecter votre banque",
+    "caughtUpTitle": "Tout est à jour !",
+    "caughtUpText": "Aucune nouvelle transaction à vérifier pour l'instant. Revenez après la prochaine synchronisation bancaire."
   },
   "help": {
     "title": "Aide et assistance",
@@ -1667,7 +1700,7 @@
     "notificationsBody": "Pour vous interroger sur vos arrêts et vous rappeler de scanner vos reçus.",
     "notificationsBodyOther": "Pour vous rappeler les échéances fiscales et les reçus.",
     "batteryTitle": "Gardez le suivi actif",
-    "batteryBody": "Android peut arrêter les applis en arrière-plan pour économiser la batterie. Dans les réglages, touchez Batterie, puis Sans restriction.",
+    "batteryBody": "Android peut mettre les applis en pause en arrière-plan pour économiser la batterie, et les trajets démarrent alors en retard. Touchez Autoriser, puis encore Autoriser dans la fenêtre d'Android.",
     "truckTitle": "Associez votre camion",
     "truckBody": "Facultatif. Si votre téléphone se connecte au Bluetooth du camion, la plupart des trajets se classent seuls.",
     "shiftTitle": "Commencez un service quand vous travaillez",
@@ -1679,6 +1712,20 @@
     "cardTitle": "Le suivi des miles n'est pas complet",
     "cardSub": "Vos miles ne sont peut-être pas enregistrés. Touchez pour terminer.",
     "staleTitle": "Aucun trajet détecté depuis une semaine",
-    "staleSub": "Si vous avez conduit, touchez pour vérifier les réglages du téléphone."
+    "staleSub": "Si vous avez conduit, touchez pour vérifier les réglages du téléphone.",
+    "hintBattery": "Touchez Utilisation de la batterie, puis Non restreinte.",
+    "hintMotion": "Touchez Autorisations, puis autorisez Position et Activité.",
+    "hintBackground": "Touchez Autorisations, Position, puis Toujours autoriser.",
+    "hintNotifications": "Touchez Notifications et activez-les.",
+    "batteryGuide1": "Sur la page qui s'ouvre, touchez Utilisation de la batterie (sur certains téléphones : Batterie).",
+    "batteryGuide2": "Si vous voyez Autoriser l'utilisation en arrière-plan, touchez-le. Choisissez ensuite Non restreinte et revenez dans Meksova.",
+    "missing": {
+      "tracking": "Activez le suivi",
+      "motion": "Autorisez mouvement et position",
+      "background": "Autorisez la position en permanence",
+      "notifications": "Activez les notifications",
+      "battery": "Réglez la batterie sur Non restreinte"
+    },
+    "batteryBodySettings": "La fenêtre d'Android ne l'a pas activé. Vous pouvez le faire dans les paramètres en quelques touches :"
   }
 }

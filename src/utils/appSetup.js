@@ -37,3 +37,13 @@ export const trackingIncomplete = (status, settings) =>
   !status.backgroundLocation ||
   !status.notifications ||
   status.batteryUnrestricted === false;
+
+/** The same checks as trackingIncomplete, by name, in the order setup asks for them. */
+export const missingSetup = (status, settings) =>
+  [
+    !settings.enabled && "tracking",
+    (!status.activity || !status.location) && "motion",
+    status.location && !status.backgroundLocation && "background",
+    !status.notifications && "notifications",
+    status.batteryUnrestricted === false && "battery",
+  ].filter(Boolean);

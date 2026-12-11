@@ -48,7 +48,10 @@
     "recordedTransactions": "Macaamilada la diiwaangeliyay",
     "Total Revenue": "Wadarta Dakhliga",
     "thirtyPercentCashOnHandLabel": "30% lacagta gacanta ku jirta",
-    "changeVsLastMonth": "{{change}} marka loo eego bishii hore"
+    "changeVsLastMonth": "{{change}} marka loo eego bishii hore",
+    "negativeCashWarning": "Lacagta gacanta ku jirta waa ka yar eber — waxaad diiwaangelisay lacag ka badan inta soo gashay. Hubi haddii deebaaji maqan yahay ama diiwaan si khaldan loo kala saaray.",
+    "cogs": "Qiimaha alaabta la iibiyay",
+    "depreciation": "Qiimo-dhaca"
   },
   "financialReport": {
     "title": "Warbixinta Maaliyadeed",
@@ -221,7 +224,24 @@
     "totalOtherExpense": "Wadarta kharashka kale",
     "totalOtherIncome": "Wadarta dakhliga kale",
     "logFuelForIfta": "Diiwaangeli shidaalka IFTA (ikhtiyaari)",
-    "logFuelHint": "Ku dar gobolka iyo galaanka si shidaalkan loogu tiriyo warbixintaada IFTA."
+    "logFuelHint": "Ku dar gobolka iyo galaanka si shidaalkan loogu tiriyo warbixintaada IFTA.",
+    "errorFetchingUsers": "Khalad ayaa ka dhacay soo qaadista isticmaalayaasha",
+    "depreciationExpense": "Kharashka qiimo-dhaca",
+    "agingCurrent": "Hadda (0–30 maalmood)",
+    "aging31": "31–60 maalmood",
+    "aging61": "61–90 maalmood",
+    "aging90": "90+ maalmood (dib u dhacay)",
+    "apAging": "Biilasha aan la bixin, sida ay u da' weyn yihiin",
+    "openingInventory": "Alaabta bilowga (ka timid profile-ka)",
+    "lessDepreciation": "Laga jaray: Qiimo-dhaca",
+    "beginningEquityNote": "Saamigaaga bilowga: lacagta bilowga + alaabta − deymaha aad ku qortay profile-kaaga.",
+    "interestPortion": "Qaybta dulsaarka (ikhtiyaari)",
+    "interestPortionHint": "Dulsaarka keliya ayaa ah kharash ganacsi. Inta kale waxay yaraysaa haraaga deyntaada, kharash ahaanna looma diiwaangeliyo.",
+    "depreciation": "Qiimo-dhaca",
+    "straightLine": "Toos (loo qaybiyay muddada uu shaqeynayo)",
+    "section179": "Qaybta 179 (dhammaan laga jaro sanadka koowaad)",
+    "usefulLife": "Muddada shaqada (sanado)",
+    "depreciationHint": "Qiimaha hantida wuxuu u qaybiyaa muddada ay shaqeyso, ama dhammaan sanadkan ayuu ka jaraa (Qaybta 179)."
   },
   "receipts": {
     "title": "Rasiidada",
@@ -286,7 +306,9 @@
     "download": "Soo Deji",
     "noBackups": "Faylal CSV oo kaydin ah lama heli karo.",
     "savedSuccess": "CSV si guul leh ayaa loogu keydiyay S3!",
-    "saveFailed": "Keydinta CSV ee S3 wuu fashilmay."
+    "saveFailed": "Keydinta CSV ee S3 wuu fashilmay.",
+    "limitReached": "Waxaad gaartay xadka soo dejinta. Fadlan mar dambe isku day.",
+    "errorSaving": "Faylka kaydka lama keydin karin. Fadlan mar kale isku day."
   },
   "subscription": {
     "title": "Qorshayaasha Rukunka",
@@ -535,7 +557,8 @@
     "cancel": "Ka Noqo",
     "errorFetchingUsers": "Khalad ayaa ka dhacay soo saarista isticmaalayaasha",
     "total": "Wadarta",
-    "enterManually": "Gacanta ku gal"
+    "enterManually": "Gacanta ku gal",
+    "account": "Akoon"
   },
   "pdf": {
     "financialExecutiveReport": "WARBIXINTA FULINTA MAALIYADEED",
@@ -1110,7 +1133,15 @@
     "autoSyncHint": "Si toos ah u dar dhaqdhaqaaqa cusub, dib u eegis la'aan",
     "reviewAllN": "Dib u eeg dhammaan {{n}}",
     "viewAll": "Eeg dhammaan",
-    "recentActivity": "Kuwa dhow"
+    "recentActivity": "Kuwa dhow",
+    "squareSynced": "Waa la isku dubariday — {{count}} lacag-bixin cusub ayaa la soo galiyay.",
+    "squareSynced_one": "Waa la isku dubariday — 1 lacag-bixin cusub ayaa la soo galiyay.",
+    "squareImported": "Waa la xiriiriyay! {{count}} lacag-bixin Square ah ayaa la soo galiyay.",
+    "squareImported_one": "Waa la xiriiriyay! 1 lacag-bixin Square ah ayaa la soo galiyay.",
+    "squareConnected": "Square waa la xiriiriyay oo la isku dubariday.",
+    "squareError": "Xiriirinta Square lama dhammeystirin. Fadlan mar kale isku day.",
+    "squareSyncedNone": "Waa la isku dubariday. Lacag-bixin cusub ma jirto.",
+    "syncNow": "Hadda isku dubarid"
   },
   "transactionReview": {
     "title": "Dib u eeg macaamilada",
@@ -1136,7 +1167,9 @@
     },
     "noBankTitle": "Bangi lama xiriirin",
     "noBankText": "Ku xir kaarkaaga bangiga, lacag-bixinnada cusubna halkan ayay kaaga soo muuqan doonaan si aad dib ugu eegto.",
-    "connectBank": "Ku xir bangigaaga"
+    "connectBank": "Ku xir bangigaaga",
+    "caughtUpTitle": "Dhammaan waa la dhammeeyay!",
+    "caughtUpText": "Hadda ma jiraan dhaqdhaqaaq cusub oo dib loo eego. Ku soo noqo marka bangigaaga xiga la isku dubarido."
   },
   "help": {
     "title": "Caawimo & Taageero",
@@ -1665,7 +1698,7 @@
     "notificationsBody": "Si aan kuu weydiino joogsiyadaada oo kuu xusuusino iskaanka rasiidada.",
     "notificationsBodyOther": "Si aan kuu xusuusino taariikhaha cashuurta iyo rasiidada.",
     "batteryTitle": "Sii wad la socodka",
-    "batteryBody": "Android wuxuu joojin karaa app-yada gadaasha si batariga loo badbaadiyo. Dejinta, taabo Battery, ka dibna dooro Unrestricted.",
+    "batteryBody": "Android wuxuu joojin karaa apps-ka gadaasha si uu batariga u badbaadiyo, markaas safarradu waxay bilaabmaan goor dambe. Taabo Oggolow, kadibna mar kale Oggolow daaqadda Android.",
     "truckTitle": "Ku xir baabuurkaaga",
     "truckBody": "Ikhtiyaari. Haddii taleefanku ku xirmo Bluetooth-ka baabuurka, safarrada badankood iskood bay u kala soocmaan.",
     "shiftTitle": "Bilow shift marka aad shaqaynayso",
@@ -1677,6 +1710,20 @@
     "cardTitle": "La socodka mayllada si buuxda uma shidna",
     "cardSub": "Mayladaadu waxaa laga yaabaa inaan la duubin. Taabo si aad u dhammeyso.",
     "staleTitle": "Toddobaad safar lama ogaan",
-    "staleSub": "Haddii aad wadatay, taabo si aad u hubiso dejinta taleefanka."
+    "staleSub": "Haddii aad wadatay, taabo si aad u hubiso dejinta taleefanka.",
+    "hintBattery": "Taabo App battery usage, kadib Unrestricted.",
+    "hintMotion": "Taabo Ogolaanshaha, kadib oggolow Goobta iyo Dhaqdhaqaaqa jirka.",
+    "hintBackground": "Taabo Ogolaanshaha, kadib Goobta, kadib dooro Oggolow mar walba.",
+    "hintNotifications": "Taabo Ogeysiisyada oo shid.",
+    "batteryGuide1": "Bogga furmaya, taabo App battery usage (taleefanada qaar waxaa lagu magacaabaa Batteriga).",
+    "batteryGuide2": "Haddii aad aragto Allow background usage, taabo. Kadib dooro Unrestricted oo ku soo noqo Meksova.",
+    "missing": {
+      "tracking": "Shid raadraaca",
+      "motion": "Oggolow dhaqdhaqaaqa iyo goobta",
+      "background": "Oggolow goobta mar walba",
+      "notifications": "Shid ogeysiisyada",
+      "battery": "Batteriga u dhig Unrestricted"
+    },
+    "batteryBodySettings": "Daaqadda Android ma shidin. Waxaad ku samayn kartaa settings-ka dhowr taabasho:"
   }
 }

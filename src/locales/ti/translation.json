@@ -48,7 +48,10 @@
     "recordedTransactions": "ዝተመዝገቡ ግብይታት",
     "Total Revenue": "ጠቕላላ ኣታዊ",
     "thirtyPercentCashOnHandLabel": "ካብ ኣብ ኢድ ዘሎ ጥረ ገንዘብ 30%",
-    "changeVsLastMonth": "{{change}} ምስ ዝሓለፈ ወርሒ"
+    "changeVsLastMonth": "{{change}} ምስ ዝሓለፈ ወርሒ",
+    "negativeCashWarning": "ኣብ ኢድ ዘሎ ጥረ ገንዘብ ትሕቲ ዜሮ እዩ — ካብ ዝኣተወ ንላዕሊ ዝወጸ ገንዘብ መዝጊብኩም። ዝጎደለ ምእታው ገንዘብ ወይ ብጌጋ ዝተመደበ መዝገብ እንተሎ ኣረጋግጹ።",
+    "cogs": "ናይ ዝተሸጡ ኣቑሑት ዋጋ",
+    "depreciation": "ዋጋ ምንካይ"
   },
   "financialReport": {
     "title": "ፋይናንሳዊ ሪፖርት",
@@ -221,7 +224,24 @@
     "totalOtherExpense": "ጠቕላላ ካልእ ወጻኢ",
     "totalOtherIncome": "ጠቕላላ ካልእ ኣታዊ",
     "logFuelForIfta": "ንIFTA ነዳዲ ምዝግቡ (ኣማራጺ)",
-    "logFuelHint": "እዚ ነዳዲ ኣብ ናይ IFTA ሪፖርትኹም ክቑጸር ግዝኣትን ጋሎንን ወስኹ።"
+    "logFuelHint": "እዚ ነዳዲ ኣብ ናይ IFTA ሪፖርትኹም ክቑጸር ግዝኣትን ጋሎንን ወስኹ።",
+    "errorFetchingUsers": "ተጠቀምቲ ምምጻእ ኣይተኻእለን",
+    "depreciationExpense": "ወጻኢ ዋጋ ምንካይ",
+    "agingCurrent": "ናይ ሕጂ (0–30 መዓልታት)",
+    "aging31": "31–60 መዓልታት",
+    "aging61": "61–90 መዓልታት",
+    "aging90": "ልዕሊ 90 መዓልታት (ግዜኡ ዝሓለፈ)",
+    "apAging": "ዘይተኸፍሉ ሕሳባት ብዕድሚኦም",
+    "openingInventory": "መጀመርታ ዕቑር (ካብ መግለጺ)",
+    "lessDepreciation": "ይንከ፦ ዋጋ ምንካይ",
+    "beginningEquityNote": "መጀመርታ ብጽሒትኩም፦ ኣብ መግለጺኹም ዘእተኹምዎ መበገሲ ጥረ ገንዘብ + ንብረት − ዕዳታት።",
+    "interestPortion": "ክፋል ወለድ (ኣማራጺ)",
+    "interestPortionHint": "ናይ ንግዲ ወጻኢ ዝኸውን ወለድ ጥራይ እዩ። እቲ ዝተረፈ ሚዛን ብድሪኹም ይንክዮ እምበር ከም ወጻኢ ኣይምዝገብን።",
+    "depreciation": "ዋጋ ምንካይ",
+    "straightLine": "ቀጥታዊ መስመር (ኣብ ዕድመ ኣገልግሎቱ ዝምቀል)",
+    "section179": "ክፍሊ 179 (ኣብ ቀዳማይ ዓመት ምሉእ ዝንከ)",
+    "usefulLife": "ዕድመ ኣገልግሎት (ዓመታት)",
+    "depreciationHint": "ዋጋ እቲ ንብረት ኣብ ዕድመ ኣገልግሎቱ ይመቕሎ፣ ወይ ኣብዚ ዓመት ምሉእ ይንክዮ (ክፍሊ 179)።"
   },
   "receipts": {
     "title": "ደረሰኝታት",
@@ -286,7 +306,9 @@
     "download": "ኣውርድ",
     "noBackups": "ናይ መቐመጢ CSV ፋይላት የለንም።",
     "savedSuccess": "CSV ብትኽክል ኣብ S3 ተቐመጠ!",
-    "saveFailed": "CSV ናብ S3 ምቕማጥ ኣይተሳካን።"
+    "saveFailed": "CSV ናብ S3 ምቕማጥ ኣይተሳካን።",
+    "limitReached": "ናይ ምውራድ ደረት በጺሕኩም። በጃኹም ጸኒሕኩም ፈትኑ።",
+    "errorSaving": "ናይ መቐመጢ ፋይል ምዕቃብ ኣይተኻእለን። በጃኹም እንደገና ፈትኑ።"
   },
   "subscription": {
     "title": "ናይ ምዝገባ መደባት",
@@ -535,7 +557,8 @@
     "cancel": "ደምስስ",
     "errorFetchingUsers": "ተጠቃሚታት ምምጻእ ኣይተሳካን",
     "total": "ጠቅላላ",
-    "enterManually": "ብኢድ ኣተዊ"
+    "enterManually": "ብኢድ ኣተዊ",
+    "account": "መለያ"
   },
   "pdf": {
     "financialExecutiveReport": "ፋይናንሳዊ ሪፖርት ናይ ኣስፈጻሚ",
@@ -1110,7 +1133,15 @@
     "autoSyncHint": "ሓደስቲ ግብይታት ብዘይ ግምገማ ባዕሎም ይወሰኹ",
     "reviewAllN": "ኩሎም {{n}} ይገምግሙ",
     "viewAll": "ኩሉ ርአ",
-    "recentActivity": "ቀረባ"
+    "recentActivity": "ቀረባ",
+    "squareSynced": "ተሰማሚዑ — {{count}} ሓደሽቲ ክፍሊታት ኣትዮም።",
+    "squareSynced_one": "ተሰማሚዑ — 1 ሓድሽ ክፍሊት ኣትዩ።",
+    "squareImported": "ተራኺቡ! {{count}} ናይ Square ክፍሊታት ኣትዮም።",
+    "squareImported_one": "ተራኺቡ! 1 ናይ Square ክፍሊት ኣትዩ።",
+    "squareConnected": "Square ተራኺቡን ተሰማሚዑን።",
+    "squareError": "Square ምርኻብ ኣይተዛዘመን። በጃኹም እንደገና ፈትኑ።",
+    "squareSyncedNone": "ተሰማሚዑ። ሓድሽ ክፍሊት የለን።",
+    "syncNow": "ሕጂ ኣሰማምዕ"
   },
   "transactionReview": {
     "title": "ትራንሳክሺናት ገምግም",
@@ -1136,7 +1167,9 @@
     },
     "noBankTitle": "ዝተራኸበ ባንኪ የለን",
     "noBankText": "ካርድ ባንክኹም ኣራኽቡ፤ ሓደሽቲ ክፍሊታት ክትግምግምዎም ኣብዚ ክርኣዩ እዮም።",
-    "connectBank": "ባንክኹም ኣራኽቡ"
+    "connectBank": "ባንክኹም ኣራኽቡ",
+    "caughtUpTitle": "ኩሉ ተዛዚሙ!",
+    "caughtUpText": "ሕጂ ዝግምገም ሓድሽ ምንቅስቓስ ገንዘብ የለን። ድሕሪ ዝቕጽል ምስማዕ ባንክ ተመለሱ።"
   },
   "help": {
     "title": "ሓገዝን ድጋፍን",
@@ -1667,7 +1700,7 @@
     "notificationsBody": "ብዛዕባ ምዕራፋትኩም ክንሓትትን ደረሰኛት ክትስእሉ ከነዘኻኽርን።",
     "notificationsBodyOther": "ብዛዕባ ዕለታት ግብርን ደረሰኛትን ከነዘኻኽር።",
     "batteryTitle": "ክትትል ይቐጽል",
-    "batteryBody": "Android ባትሪ ንምቑጣብ ኣፕታት ኣብ ድሕረ ባይታ ከቋርጽ ይኽእል። ኣብ ቅጥዕታት ባትሪ ተንክፉ፣ ድሕሪኡ Unrestricted ምረጹ።",
+    "batteryBody": "Android ባትሪ ንምቑጣብ ኣፕታት ኣብ ድሕረ ባይታ ከቋርጽ ይኽእል፣ ሽዑ ጉዕዞታት ደንጕዮም ይጅምሩ። ፍቐድ ተንክፉ፣ ድሕሪኡ ኣብ መስኮት Android እንደገና ፍቐድ ተንክፉ።",
     "truckTitle": "ጽዕነት መኪናኹም ኣራኽቡ",
     "truckBody": "ኣማራጺ። ተሌፎንኩም ምስ ብሉቱዝ መኪና እንተ ተራኺቡ መብዛሕትኦም ጉዕዞታት ባዕሎም ይፈላለዩ።",
     "shiftTitle": "ክትሰርሑ ከለኹም ፈረቓ ጀምሩ",
@@ -1679,6 +1712,20 @@
     "cardTitle": "ክትትል ማይል ምሉእ ብምሉእ ኣይወልዐን",
     "cardSub": "ማይላትኩም ይቅረጹ ከይኮኑ ይኽእሉ። ንምውዳእ ተንክፉ።",
     "staleTitle": "ን ሓደ ሰሙን ጉዕዞ ኣይተፈልጠን",
-    "staleSub": "እንተ ዘዊርኩም ቅጥዕታት ተሌፎንኩም ንምርግጋጽ ተንክፉ።"
+    "staleSub": "እንተ ዘዊርኩም ቅጥዕታት ተሌፎንኩም ንምርግጋጽ ተንክፉ።",
+    "hintBattery": "App battery usage ተንክፉ፣ ድሕሪኡ Unrestricted።",
+    "hintMotion": "ፍቓዳት ተንክፉ፣ ድሕሪኡ ቦታን ኣካላዊ ንጥፈትን ፍቐዱ።",
+    "hintBackground": "ፍቓዳት ተንክፉ፣ ድሕሪኡ ቦታ፣ ድሕሪኡ ኩሉ ግዜ ፍቐድ ምረጹ።",
+    "hintNotifications": "መፍለጢታት ተንክፉ ኣብርሕዎም።",
+    "batteryGuide1": "ኣብቲ ዝኽፈት ገጽ App battery usage ተንክፉ (ኣብ ገለ ስልኪታት ባትሪ ይበሃል)።",
+    "batteryGuide2": "Allow background usage እንተረኣኹም ተንክፍዎ። ድሕሪኡ Unrestricted ምረጹ ናብ Meksova ተመለሱ።",
+    "missing": {
+      "tracking": "ክትትል ኣብርሁ",
+      "motion": "ምንቅስቓስን ቦታን ፍቐዱ",
+      "background": "ቦታ ኩሉ ግዜ ፍቐዱ",
+      "notifications": "መፍለጢታት ኣብርሁ",
+      "battery": "ባትሪ ናብ Unrestricted ቀይሩ"
+    },
+    "batteryBodySettings": "መስኮት Android ኣየብርሆን። ኣብ ቅጥዕታት ብቑሩብ ምንካይ ክትገብርዎ ትኽእሉ፦"
   }
 }
