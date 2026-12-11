@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal } from "reactstrap";
 import { App as CapacitorApp } from "@capacitor/app";
@@ -9,6 +9,7 @@ import {
   getDriveSettings,
   getDriveStatus,
   openDriveAppSettings,
+  requestBatteryUnrestricted,
   requestBackgroundLocation,
   requestDrivePermissions,
   saveDriveSettings,
@@ -48,6 +49,7 @@ const DriveSettings = () => {
   const { t, i18n } = useTranslation();
   const [settings, setSettings] = useState(getDriveSettings);
   const [status, setStatus] = useState(null);
+  const batteryAsked = useRef(false);
   const [disclosure, setDisclosure] = useState(false);
 
   const refreshStatus = useCallback(() => {
@@ -213,7 +215,17 @@ const DriveSettings = () => {
       {batteryLimited && (
         <div className="mksv-setting-warn" role="status">
           <p>{t("drives.settings.needsBattery")}</p>
-          <button type="button" className="mksv-app-btn mksv-app-btn--ghost" onClick={() => openDriveAppSettings().catch(() => {})}>
+          <button
+            type="button"
+            className="mksv-app-btn mksv-app-btn--ghost"
+            onClick={() => {
+              // Android's one-tap pop-up first; if it was already refused, settings with a hint.
+              const toSettings = () => openDriveAppSettings(t("setup.hintBattery")).catch(() => {});
+              if (batteryAsked.current) return toSettings();
+              batteryAsked.current = true;
+              return requestBatteryUnrestricted().catch(toSettings);
+            }}
+          >
             {t("drives.settings.allow")}
           </button>
         </div>

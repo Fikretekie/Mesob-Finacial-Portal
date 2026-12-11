@@ -13,9 +13,12 @@ import android.location.Address;
 import android.location.Geocoder;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.widget.Toast;
 import androidx.core.app.NotificationManagerCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -225,7 +228,34 @@ public class DriveMonitorPlugin extends Plugin {
         Context c = getContext();
         Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + c.getPackageName()));
         getActivity().startActivity(i);
+        // Testers got lost on Android's page, so say what to tap while it's open.
+        String hint = call.getString("hint");
+        if (hint != null && !hint.isEmpty()) {
+            // After the page has opened, and twice, so it's on screen while they look for the option.
+            Handler h = new Handler(Looper.getMainLooper());
+            h.postDelayed(() -> Toast.makeText(c, hint, Toast.LENGTH_LONG).show(), 800);
+            h.postDelayed(() -> Toast.makeText(c, hint, Toast.LENGTH_LONG).show(), 4600);
+        }
         call.resolve();
+    }
+
+    /** Android's own one-tap "let the app run in the background" pop-up. Same as choosing Unrestricted. */
+    @PluginMethod
+    public void requestBatteryUnrestricted(PluginCall call) {
+        Context c = getContext();
+        PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+        if (pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName())) {
+            call.resolve();
+            return;
+        }
+        try {
+            @SuppressLint("BatteryLife")
+            Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + c.getPackageName()));
+            getActivity().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("unavailable");
+        }
     }
 
     /** Activity, notifications and location — the dialogs Android shows in-app. */

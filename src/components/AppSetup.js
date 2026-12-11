@@ -11,6 +11,7 @@ import {
   getDriveStatus,
   openDriveAppSettings,
   requestBackgroundLocation,
+  requestBatteryUnrestricted,
   requestDrivePermission,
   saveDriveSettings,
 } from "utils/driveMonitor";
@@ -30,6 +31,7 @@ const AppSetup = () => {
   const [position, setPosition] = useState({ at: 1, of: 1 });
   const [settings, setSettings] = useState(getDriveSettings);
   const declined = useRef(false);
+  const batteryAsked = useRef(false);
   const firstTime = useRef(false);
   const biometric = useRef(false);
   const stepRef = useRef(null);
@@ -123,6 +125,9 @@ const AppSetup = () => {
       if (!needed(current, s) && ["motion", "background", "notifications", "battery"].includes(current)) {
         await enableIfReady(s);
         goAfter(current);
+      } else if (current === "battery" && batteryAsked.current) {
+        // Android's pop-up was refused or missing: show what to tap in settings instead.
+        setBlocked(true);
       }
     });
     return () => {
@@ -171,6 +176,20 @@ const AppSetup = () => {
     else setBlocked(true);
   };
 
+  const askBattery = async () => {
+    batteryAsked.current = true;
+    await requestBatteryUnrestricted().catch(() => setBlocked(true));
+  };
+
+  // Shown by Android while its settings page is open, so the person knows what to tap there.
+  const HINTS = {
+    motion: t("setup.hintMotion"),
+    background: t("setup.hintBackground"),
+    notifications: t("setup.hintNotifications"),
+    battery: t("setup.hintBattery"),
+  };
+  const openSettings = () => openDriveAppSettings(HINTS[step]).catch(() => {});
+
   const askLock = async () => {
     if (await verifyBiometric(t)) setAppLockPref("on");
     goAfter("lock");
@@ -209,14 +228,14 @@ const AppSetup = () => {
     motion: { label: t("setup.allow"), run: askMotion },
     background: { label: t("setup.openSettings"), run: askBackground },
     notifications: { label: t("setup.allow"), run: askNotifications },
-    battery: { label: t("setup.openSettings"), run: () => openDriveAppSettings().catch(() => {}) },
+    battery: { label: t("setup.allow"), run: askBattery },
     industry: { label: t("setup.next"), run: () => goAfter("industry") },
     lock: { label: t("app.turnOn"), run: askLock },
     done: { label: t("setup.finish"), run: finish },
   };
-  const copy = COPY[step];
+  const copy = step === "battery" && blocked ? { ...COPY.battery, body: t("setup.batteryBodySettings") } : COPY[step];
   const action = blocked
-    ? { label: t("setup.openSettings"), run: () => openDriveAppSettings().catch(() => {}) }
+    ? { label: t("setup.openSettings"), run: openSettings }
     : ACTIONS[step];
   const canPutOff = !["done"].includes(step);
 
@@ -246,15 +265,35 @@ const AppSetup = () => {
           </div>
         )}
 
+        {/* Android's battery page, with the two taps that matter lit up. */}
+        {step === "battery" && blocked && (
+          <ol className="mksv-setup__guide">
+            <li className="mksv-setup__guide-step">
+              <span className="mksv-setup__guide-num">1</span>
+              <span>{t("setup.batteryGuide1")}</span>
+            </li>
+            <li className="mksv-setup__guide-step">
+              <span className="mksv-setup__guide-num">2</span>
+              <span>{t("setup.batteryGuide2")}</span>
+            </li>
+          </ol>
+        )}
+
         {step === "industry" && isTrucking() && <TruckBluetooth vehicles={settings.vehicles} onChange={updateVehicles} />}
 
-        {blocked && (
+        {blocked && step !== "battery" && (
           <p className="mksv-setup__blocked" role="status">{t("setup.blocked")}</p>
         )}
       </div>
 
       <div className="mksv-setup__actions">
-        <button type="button" className="mksv-app-btn mksv-app-btn--primary" onClick={action.run}>{action.label}</button>
+        <button
+          type="button"
+          className={`mksv-app-btn mksv-app-btn--primary${["motion", "background", "notifications", "battery"].includes(step) ? " mksv-app-btn--pulse" : ""}`}
+          onClick={action.run}
+        >
+          {action.label}
+        </button>
         {canPutOff && (
           <button type="button" className="mksv-app-btn mksv-app-btn--ghost" onClick={putOff}>
             {t(step === "industry" ? "setup.skip" : "setup.notNow")}

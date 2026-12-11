@@ -1937,3 +1937,82 @@ html.app-shell .tr-review-footer {
   flex: 1 0 100%;
   margin: 0;
 }
+
+/* ── Setup: point at what to fix. A ring pulses out from the card or button, so it's hard to miss. ── */
+@keyframes mksv-pulse-ring {
+  0% { box-shadow: 0 0 0 0 var(--pulse-color); }
+  70% { box-shadow: 0 0 0 12px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.mksv-drive-banner--pulse {
+  --pulse-color: rgba(200, 30, 30, 0.6);
+  animation: mksv-pulse-ring 1.8s ease-out infinite;
+}
+.mksv-app-btn--pulse {
+  --pulse-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  animation: mksv-pulse-ring 1.8s ease-out infinite;
+}
+.mksv-setup-missing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.mksv-setup-missing__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.mksv-setup-missing__item::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+}
+.mksv-setup__guide {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.mksv-setup__guide-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.mksv-setup__guide-num {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mksv-drive-banner--pulse,
+  .mksv-app-btn--pulse {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--pulse-color);
+  }
+}
