@@ -61,3 +61,16 @@
 .sf-msg.is-staff { border-left: 3px solid var(--accent); }
 .sf-msg__who { font-size: 0.78rem; color: var(--text-2); }
 .sf-msg__text { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-1); }
+.sf-link {
+  display: block;
+  margin: 14px auto 0;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.sf-promo { margin: 16px 0 0; }

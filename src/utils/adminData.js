@@ -288,6 +288,7 @@ export async function billingAction(row, kind, opts = {}) {
     pause: `Paused for ${opts.months} month${opts.months === 1 ? "" : "s"}`,
     resume: "Resumed billing",
     switch: `Switched to ${opts.plan}`,
+    promo: `Applied promo code ${opts.code}`,
   }[kind];
   if (isDemo()) {
     await wait(400);
@@ -304,6 +305,7 @@ export async function billingAction(row, kind, opts = {}) {
     if (kind === "pause") await updateSubscription(row.id, { pausedUntil: new Date(Date.now() + opts.months * 30 * DAY).toISOString() });
     if (kind === "resume") await updateSubscription(row.id, { pausedUntil: null, cancelAtPeriodEnd: false });
     if (kind === "switch") await updateSubscription(row.id, { subscriptionPlan: opts.plan });
+    if (kind === "promo" && !S().promos.some((p) => p.code === opts.code && p.active)) throw new Error("That code isn't valid or has expired");
   } else {
     try {
       await axios.post(apiUrl(`${ROUTES.ADMIN_DATA}/billing`), { userId: row.id, kind, ...opts });

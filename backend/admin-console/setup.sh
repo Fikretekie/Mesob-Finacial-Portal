@@ -707,6 +707,11 @@ async function billingAction(c, b) {
   if ((kind === "refund" || kind === "cancel") && !(await staffMayPublish(c, `billing.${kind}`))) deny("This needs the owner's approval");
   const u = await getUser(b.userId);
   if (!u) throw new HttpError(404, "No such customer");
+  if (kind === "promo") {
+    const r = await applyPromo(u, b.code, { by: c.email });
+    await audit(c, "billing.promo", u.email, `${String(b.code).toUpperCase()}: ${r.pending ? "held until they subscribe" : "applied"}`);
+    return { ok: true, detail: r.pending ? `${String(b.code).toUpperCase()} will apply when they subscribe` : r.message.replace("your next payment", "their next payment") };
+  }
   const id = String(u.subscriptionId || "");
   if (!id) throw new HttpError(409, "This customer has no subscription on file");
   const reason = String(b.reason || "").slice(0, 300);
@@ -1153,6 +1158,13 @@ async function customerRoute(c, method, name, b) {
     return reply(201, { id: ticket.id });
   }
 
+  if (name === "promo" && method === "POST") {
+    await promoAttempt(c.sub);
+    const r = await applyPromo(u, b.code);
+    await putDoc("audit", `${new Date().toISOString()}#${rand()}`, { id: new Date().toISOString(), at: new Date().toISOString(), by: u.email || c.email, action: "promo.redeem", target: String(b.code || "").toUpperCase(), detail: r.pending ? "saved until they subscribe" : "applied to subscription" });
+    return reply(200, r);
+  }
+
   if (name === "tickets" && method === "GET") {
     const mine = (await listDocs("tickets", { newestFirst: true })).filter((t) => t.userId === c.sub);
     return reply(200, { items: mine.map((t) => ({ id: t.id, subject: t.subject, status: t.status, createdAt: t.createdAt, messages: (t.messages || []).filter((m) => !m.internal).map((m) => ({ from: m.from, at: m.at, text: m.text })) })) });
@@ -1160,7 +1172,79 @@ async function customerRoute(c, method, name, b) {
   throw new HttpError(404, "Not found");
 }
 
-/* ---------------------------------------------------------- scheduler -- */
+/* -------------------------------------------------------- promo codes -- */
+
+// Console codes become real Stripe coupons + promotion codes. Checkout lives in
+// the main app backend, so customers redeem through "Have a promo code?" (here),
+// which applies the code to their Stripe subscription.
+
+function couponFor(p) {
+  const months = (s) => Number(String(s).match(/\d+/)?.[0] || 0);
+  if (p.kind === "free_months") {
+    const n = Math.max(1, Math.min(12, Number(p.value) || 1));
+    return { percent_off: 100, duration: n === 1 ? "once" : "repeating", duration_in_months: n === 1 ? undefined : n };
+  }
+  const pct = Math.max(1, Math.min(100, Number(p.value) || 0));
+  if (p.duration === "forever") return { percent_off: pct, duration: "forever" };
+  if (months(p.duration)) return { percent_off: pct, duration: "repeating", duration_in_months: months(p.duration) };
+  return { percent_off: pct, duration: "once" };
+}
+
+async function createStripePromo(c, p) {
+  const coupon = await stripe("POST", "coupons", { ...couponFor(p), name: `${p.code} (Meksova console)`.slice(0, 40), metadata: { consoleId: p.id, kind: p.kind, by: c.email } });
+  const expires = p.expiresAt ? Math.floor(Date.parse(`${p.expiresAt}T23:59:59Z`) / 1000) : undefined;
+  try {
+    const code = await stripe("POST", "promotion_codes", { coupon: coupon.id, code: p.code, max_redemptions: Number(p.maxUses) || undefined, expires_at: expires && expires > Date.now() / 1000 ? expires : undefined, metadata: { consoleId: p.id } });
+    return { stripeCouponId: coupon.id, stripePromoId: code.id };
+  } catch (e) {
+    await stripe("DELETE", `coupons/${coupon.id}`).catch(() => {});
+    if (/already exists|in use/i.test(e.message)) throw new HttpError(409, `The code ${p.code} already exists in Stripe. Pick another.`);
+    throw e;
+  }
+}
+
+async function withStripeCounts(promos) {
+  if (!E.STRIPE_KEY || !promos.some((p) => p.stripePromoId)) return promos;
+  const live = await stripeAll("promotion_codes", {}, 1000).catch(() => []);
+  const byId = new Map(live.map((x) => [x.id, x]));
+  return promos.map((p) => {
+    const x = byId.get(p.stripePromoId);
+    return x ? { ...p, used: x.times_redeemed || 0, stripeActive: x.active } : p;
+  });
+}
+
+const findPromo = async (code) => (await listDocs("promos")).find((p) => String(p.code).toUpperCase() === String(code || "").trim().toUpperCase());
+
+/** Applies a console promo code to a customer's Stripe subscription (or holds it until they subscribe). */
+async function applyPromo(u, code, { by } = {}) {
+  if (!E.STRIPE_KEY) throw new HttpError(409, "Promo codes need Stripe, which isn't connected yet");
+  const p = await findPromo(code);
+  const expiredAt = p?.expiresAt && Date.parse(`${p.expiresAt}T23:59:59Z`) < Date.now();
+  if (!p || !p.active || !p.stripePromoId || expiredAt) throw new HttpError(404, "That code isn't valid or has expired");
+  const sp = await stripe("GET", `promotion_codes/${p.stripePromoId}`);
+  if (!sp.active || (sp.max_redemptions && sp.times_redeemed >= sp.max_redemptions)) throw new HttpError(410, "That code has been used up");
+  const id = String(u.subscriptionId || "");
+  if (id.startsWith("I-")) throw new HttpError(409, "Promo codes work with card payments. Contact support and we'll sort it out.");
+  if (!id.startsWith("sub_")) {
+    await setUserFields(uid(u), { pendingPromo: { code: p.code, promoId: p.stripePromoId, at: new Date().toISOString(), by: by || u.email } });
+    return { pending: true, message: `${p.code} is saved — it's applied automatically when you subscribe.` };
+  }
+  const s = await stripe("GET", `subscriptions/${id}`);
+  if (["canceled", "incomplete_expired"].includes(s.status)) throw new HttpError(409, "This subscription has ended — subscribe again first, then add the code");
+  if (s.discount) throw new HttpError(409, "A discount is already applied to this subscription");
+  if (p.kind === "free_months" && s.items?.data?.[0]?.price?.recurring?.interval === "year") throw new HttpError(409, "Free-month codes are for monthly plans");
+  await stripe("POST", `subscriptions/${id}`, { promotion_code: p.stripePromoId });
+  await setUserFields(uid(u), { lastPromo: p.code }, ["pendingPromo"]);
+  return { applied: true, message: `${p.code} applied — ${p.kind === "percent" ? `${p.value}% off` : `${p.value} free month${Number(p.value) === 1 ? "" : "s"}`} starting with your next payment.` };
+}
+
+// Too many wrong guesses in a day locks the box (stops code guessing).
+async function promoAttempt(sub) {
+  const r = await ddb.send(new UpdateCommand({ TableName: ADMIN, Key: { collection: "promoTries", id: `${sub}|${dayKey(Date.now())}` }, UpdateExpression: "ADD n :one", ExpressionAttributeValues: { ":one": 1 }, ReturnValues: "UPDATED_NEW" }));
+  if (Number(r.Attributes?.n) > 10) throw new HttpError(429, "Too many tries today. Try again tomorrow or contact support.");
+}
+
+/* ------------------------------------------------------------ scheduler -- */
 
 /** Every 15 minutes (EventBridge): scheduled messages, automations, rules, purges, alerts. */
 async function runTick() {
@@ -1236,6 +1320,21 @@ async function runTick() {
     }
   }
   log.automations = sent;
+
+  // 4b. Promo codes customers entered before subscribing.
+  let promosApplied = 0;
+  for (const u of users.filter((x) => x.pendingPromo && String(x.subscriptionId || "").startsWith("sub_"))) {
+    try {
+      const r = await applyPromo(u, u.pendingPromo.code);
+      if (r.applied) {
+        promosApplied += 1;
+        await sendEmail(u.email, `Your promo code ${u.pendingPromo.code} is applied`, r.message);
+      }
+    } catch (e) {
+      await setUserFields(uid(u), { pendingPromoError: e.message }, ["pendingPromo"]);
+    }
+  }
+  log.promos = promosApplied;
 
   // 5. Accounts whose 30-day hold is over.
   const purge = (await listDocs("requests")).filter((r) => r.type === "delete" && r.status === "scheduled" && Date.parse(r.purgeAt) <= now);
@@ -1318,6 +1417,16 @@ async function recordError(event, r) {
 
 // What really happens when the console saves certain records.
 async function beforeSave(c, name, doc, prev) {
+  if (name === "promos" && E.STRIPE_KEY) {
+    if (!prev) {
+      if (!/^[A-Z0-9]{4,20}$/.test(String(doc.code || ""))) throw new HttpError(400, "Codes are 4–20 letters and numbers");
+      if (await findPromo(doc.code)) throw new HttpError(409, `${doc.code} already exists`);
+      return { ...doc, ...(await createStripePromo(c, doc)), used: 0 };
+    }
+    const keep = { code: prev.code, kind: prev.kind, value: prev.value, duration: prev.duration, maxUses: prev.maxUses, expiresAt: prev.expiresAt, stripeCouponId: prev.stripeCouponId, stripePromoId: prev.stripePromoId };
+    if (prev.stripePromoId && !!doc.active !== !!prev.active) await stripe("POST", `promotion_codes/${prev.stripePromoId}`, { active: !!doc.active });
+    return { ...doc, ...keep };
+  }
   if (name === "requests" && doc.type === "delete") {
     if (doc.status === "completed" && prev?.status === "pending") {
       if (!(await staffMayPublish(c, "request.delete"))) deny("Deleting an account needs the owner's approval");
@@ -1528,7 +1637,8 @@ async function route(event) {
     if (method === "GET") {
       if (name === "alertSettings" ? !c.isOwner : !canAny(c, readPerms)) deny();
       if (OBJECT_DOCS.has(name)) return reply(200, (await getDoc(name, "_doc")) || null);
-      return reply(200, { items: await listDocs(name, { newestFirst: true }) });
+      const items = await listDocs(name, { newestFirst: true });
+      return reply(200, { items: name === "promos" ? await withStripeCounts(items) : items });
     }
 
     if (method === "PUT" || method === "POST") {
@@ -1555,6 +1665,10 @@ async function route(event) {
 
     if (method === "DELETE" && id) {
       if (!canAny(c, writePerms)) deny();
+      if (name === "promos") {
+        const p = await getDoc("promos", id);
+        if (p?.stripePromoId && E.STRIPE_KEY) await stripe("POST", `promotion_codes/${p.stripePromoId}`, { active: false });
+      }
       await delDoc(name, id);
       return reply(200, { ok: true });
     }

@@ -31,7 +31,7 @@ function NewCode({ onClose, onSaved }) {
   return (
     <Drawer
       title="New promo code"
-      sub="Customers enter it at checkout. The discount is applied by Stripe."
+      sub="Creates a real Stripe coupon. Customers enter it on their Subscription page (“Have a promo code?”), or you apply it from their Billing panel."
       onClose={onClose}
       footer={
         <>
@@ -126,7 +126,7 @@ export default function PromotionsTab() {
           { k: "Referrals · 30d", v: referral?.referred30 ?? "—", foot: referral ? `${referral.converted30} became paying` : "" },
         ]}
       />
-      {source === "offline" && <Notice>Promo codes aren't connected yet. They need the AdminData/promos route, which creates matching Stripe coupons.</Notice>}
+      {source === "offline" && <Notice>Promo codes aren't connected yet. Run the console setup so new codes are created in Stripe.</Notice>}
       {flash && <div className={`oc-flash oc-edge--${flash.tone}`} role="status">{flash.text}</div>}
 
       <section className="oc-grid">
