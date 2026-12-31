@@ -106,6 +106,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/desktop-v')
         uses: softprops/action-gh-release@v2
         with:
+          # Attach the Mac app only when it was signed and notarized here.
+          # Otherwise it would replace a notarized .dmg uploaded by hand.
           files: |
             desktop/dist/*.exe
-            desktop/dist/*.dmg
+            ${{ secrets.CSC_LINK != '' && secrets.APPLE_ID != '' && 'desktop/dist/*.dmg' || '' }}
