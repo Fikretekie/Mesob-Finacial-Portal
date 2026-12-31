@@ -3,9 +3,9 @@
 # "Artifacts" section. Pushing a tag like desktop-v1.0.0 also attaches them to
 # a GitHub Release.
 #
-# The Mac build has only an ad-hoc signature (not notarized), so on first launch
-# Mac users allow it in System Settings → Privacy & Security → Open Anyway. To
-# sign it properly, add these repository secrets:
+# Mac releases are signed and notarized by Apple, which needs these repository
+# secrets. A desktop-v* tag fails without them; pull request and manual builds
+# fall back to an ad-hoc signature.
 #   CSC_LINK, CSC_KEY_PASSWORD           Developer ID Application certificate (.p12, base64) + password
 #   APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID   for notarization
 name: Desktop app
@@ -57,15 +57,37 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: npx electron-builder ${{ matrix.target }} --publish never
+          # Sign pull request builds the same way as releases, so they test it.
+          CSC_FOR_PULL_REQUEST: "true"
+        shell: bash
+        run: |
+          # Unset secrets arrive as empty strings, and electron-builder reads an
+          # empty CSC_LINK as a certificate path and fails. The Windows build must
+          # not see the Apple certificate or it would sign the .exe with it.
+          for v in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!v}" ]; then
+              if [ "$RUNNER_OS" = macOS ] && [ "$GITHUB_REF_TYPE" = tag ]; then
+                echo "::error::Mac releases need the $v secret"; exit 1
+              fi
+              unset "$v"
+            fi
+          done
+          if [ "$RUNNER_OS" != macOS ]; then unset CSC_LINK CSC_KEY_PASSWORD; fi
+          npx electron-builder ${{ matrix.target }} --publish never
 
       # An app with a broken signature shows as "damaged" on Apple Silicon, so
       # check the signature and that it really starts before publishing it.
       - name: Check the Mac app
         if: runner.os == 'macOS'
+        env:
+          SIGNED: ${{ secrets.CSC_LINK != '' && secrets.APPLE_ID != '' }}
         run: |
           app=dist/mac-universal/Meksova.app
           codesign --verify --deep --strict --verbose=2 "$app"
+          if [ "$SIGNED" = true ]; then
+            xcrun stapler validate "$app"
+            spctl --assess --type execute --verbose=2 "$app"
+          fi
           "$app/Contents/MacOS/Meksova" &
           pid=$!
           sleep 15
