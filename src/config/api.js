@@ -11,8 +11,8 @@ function getEnv() {
   // Prefer hostname on known deployment hosts so login always uses the correct Cognito pool
   if (typeof window !== "undefined" && window.location?.hostname) {
     const h = window.location.hostname;
-    if (h === "app.meksova.com") return "production";
-    if (h === "staging.meksova.com") return "staging";
+    if (h === "app.meksova.com" || h === "admin.meksova.com") return "production";
+    if (h === "staging.meksova.com" || h === "admin-staging.meksova.com") return "staging";
   }
   const raw = process.env.REACT_APP_ENV;
   if (raw) return String(raw).toLowerCase().trim();
@@ -183,6 +183,18 @@ export const ROUTES = {
   DOCUMENT: "Document",
   /** Must match Documents.js delete payload (Lambda POST branch). */
   DOCUMENT_DELETE_ACTION: "deleteDocument",
+  /** Runtime site settings (banner, maintenance, feature switches) --
+   * GET is public so the app and website can read it; PUT is owner/staff only. */
+  SITE_CONFIG: "SiteConfig",
+  /** Owner-console action log -- GET lists, POST appends. */
+  ADMIN_AUDIT: "AdminAudit",
+  /** Owner broadcasts (email / push) -- GET lists sent + scheduled, POST queues one. */
+  ADMIN_MESSAGES: "AdminMessages",
+  /** Staff accounts -- GET lists, POST invites (creates the Cognito login),
+   * PUT /{id} changes permissions/status, DELETE /{id} removes access. */
+  ADMIN_STAFF: "AdminStaff",
+  /** Console collections and directory -- GET/PUT/DELETE AdminData/{collection}[/{id}]. */
+  ADMIN_DATA: "AdminData",
 };
 
 /**
