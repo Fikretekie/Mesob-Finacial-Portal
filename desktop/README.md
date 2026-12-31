@@ -37,10 +37,10 @@ Bump `version` in `package.json` before each release.
 - **Windows:** SmartScreen shows "Windows protected your PC". Click
   *More info → Run anyway*. Fix it with a code-signing certificate
   (`CSC_LINK` / `CSC_KEY_PASSWORD`).
-- **Mac:** from 1.0.2, releases are signed with a Developer ID certificate and
-  notarized, using the secrets listed at the top of
-  `.github/workflows/desktop.yml`. Builds without those secrets are only ad-hoc
-  signed: open *System Settings → Privacy & Security* and click *Open Anyway*.
+- **Mac:** builds are signed and notarized once the secrets listed at the top of
+  `.github/workflows/desktop.yml` exist. Without them (up to and including
+  1.0.2) the app is only ad-hoc signed, so the first launch is blocked: open
+  *System Settings → Privacy & Security* and click *Open Anyway*.
 
 ## Building on Windows without Developer Mode
 
