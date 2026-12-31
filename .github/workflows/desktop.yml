@@ -1,0 +1,113 @@
+# Desktop installers: builds the Windows installer (.exe) and the Mac app (.dmg)
+# on GitHub's Windows and Mac machines. Download them from the run's
+# "Artifacts" section. Pushing a tag like desktop-v1.0.0 also attaches them to
+# a GitHub Release.
+#
+# The Mac app is signed and notarized by Apple once these repository secrets
+# exist. Until then it gets an ad-hoc signature, and Mac users have to allow it
+# in System Settings → Privacy & Security → Open Anyway.
+#   CSC_LINK, CSC_KEY_PASSWORD           Developer ID Application certificate (.p12, base64) + password
+#   APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID   for notarization
+name: Desktop app
+
+on:
+  push:
+    tags:
+      - "desktop-v*"
+  pull_request:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+          - os: macos-latest
+            target: --mac
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install
+        run: npm install
+
+      - name: Build installer
+        env:
+          # Skip code signing unless the certificate secrets exist.
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.CSC_LINK != '' }}
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          # Sign pull request builds the same way as releases, so they test it.
+          CSC_FOR_PULL_REQUEST: "true"
+        shell: bash
+        run: |
+          # Unset secrets arrive as empty strings, and electron-builder reads an
+          # empty CSC_LINK as a certificate path and fails. The Windows build must
+          # not see the Apple certificate or it would sign the .exe with it.
+          for v in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!v}" ]; then
+              if [ "$RUNNER_OS" = macOS ] && [ "$GITHUB_REF_TYPE" = tag ]; then
+                echo "::warning::No $v secret, so this Mac release is not notarized"
+              fi
+              unset "$v"
+            fi
+          done
+          if [ "$RUNNER_OS" != macOS ]; then unset CSC_LINK CSC_KEY_PASSWORD; fi
+          npx electron-builder ${{ matrix.target }} --publish never
+
+      # An app with a broken signature shows as "damaged" on Apple Silicon, so
+      # check the signature and that it really starts before publishing it.
+      - name: Check the Mac app
+        if: runner.os == 'macOS'
+        env:
+          SIGNED: ${{ secrets.CSC_LINK != '' && secrets.APPLE_ID != '' }}
+        run: |
+          app=dist/mac-universal/Meksova.app
+          codesign --verify --deep --strict --verbose=2 "$app"
+          if [ "$SIGNED" = true ]; then
+            xcrun stapler validate "$app"
+            spctl --assess --type execute --verbose=2 "$app"
+          fi
+          "$app/Contents/MacOS/Meksova" &
+          pid=$!
+          sleep 15
+          kill -0 "$pid"
+          kill "$pid"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meksova-${{ runner.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/desktop-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          # Attach the Mac app only when it was signed and notarized here.
+          # Otherwise it would replace a notarized .dmg uploaded by hand.
+          files: |
+            desktop/dist/*.exe
+            ${{ secrets.CSC_LINK != '' && secrets.APPLE_ID != '' && 'desktop/dist/*.dmg' || '' }}
