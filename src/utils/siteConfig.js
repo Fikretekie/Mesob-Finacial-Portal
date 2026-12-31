@@ -43,6 +43,14 @@ export const SITE_DEFAULTS = {
     mileageRates: [],
   },
   support: { email: "", phone: "" },
+  // Download buttons on meksova.com (it reads this public config). An empty
+  // url shows "Coming soon" for that platform.
+  downloads: {
+    windows: { url: "https://github.com/Fikretekie/Mesob-Finacial-Portal/releases/download/desktop-v1.0.1/Meksova-Setup-1.0.1.exe", version: "1.0.1", size: "78 MB" },
+    mac: { url: "https://github.com/Fikretekie/Mesob-Finacial-Portal/releases/download/desktop-v1.0.1/Meksova-1.0.1-mac.dmg", version: "1.0.1", size: "" },
+    android: { url: "", version: "", size: "" },
+    iphone: { url: "", version: "", size: "" },
+  },
   // Published policy text. An empty body means "use the built-in page".
   // Bumping `version` with requireAccept on asks every signed-in user to
   // accept again before continuing.
