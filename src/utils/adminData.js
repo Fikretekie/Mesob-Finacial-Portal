@@ -1,6 +1,6 @@
 import axios from "axios";
 import { apiUrl, ROUTES } from "config/api";
-import { isDemo, logAudit, NotConnectedError } from "utils/adminApi";
+import { isDemo, logAudit, NotConnectedError, friendly } from "utils/adminApi";
 import { seedSiteContent } from "utils/siteContent";
 import { seedIssues } from "utils/issues";
 
@@ -31,6 +31,7 @@ function seed() {
     { id: "r1", type: "delete", ...person(10), status: "pending", reason: "Switching to another app", createdAt: iso(now - 2 * DAY), dueAt: iso(now + 28 * DAY) },
     { id: "r2", type: "export", ...person(5), status: "pending", reason: "Need everything for my accountant", createdAt: iso(now - 6 * HOUR), dueAt: iso(now + 30 * DAY) },
     { id: "r3", type: "delete", ...person(11), status: "completed", reason: "", createdAt: iso(now - 20 * DAY), completedAt: iso(now - 18 * DAY), dueAt: iso(now + 10 * DAY), handledBy: "owner@meksova.com" },
+    { id: "r5", type: "delete", ...person(6), status: "scheduled", reason: "Closed my business", createdAt: iso(now - 4 * DAY), scheduledAt: iso(now - 4 * DAY), purgeAt: iso(now + 26 * DAY), dueAt: iso(now + 26 * DAY), billing: "Stripe subscription cancelled", handledBy: person(6).email },
     { id: "r4", type: "export", ...person(3), status: "completed", reason: "", createdAt: iso(now - 9 * DAY), completedAt: iso(now - 9 * DAY + 3 * HOUR), dueAt: iso(now + 21 * DAY), handledBy: "marta@meksova.com" },
   ];
 
@@ -183,7 +184,7 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 
 const STARTER_DOCS = ["approvalPolicy", "slaPolicy", "alertSettings", "referral", "siteContent"];
 
-const missing = (e) => !e?.response || e.response.status === 404 || e.response.status === 403;
+const missing = (e) => !e?.response || e.response.status === 404 || (e.response.status === 403 && /Missing Authentication Token/i.test(JSON.stringify(e.response.data || "")));
 
 export async function getData(name) {
   if (isDemo()) {
@@ -198,8 +199,9 @@ export async function getData(name) {
     if ((data === null || data === "") && STARTER_DOCS.includes(name)) data = clone(seed()[name]);
     return { data, source: "live" };
   } catch (e) {
-    if (missing(e)) return { data: null, source: "offline" };
-    throw e;
+    // Reads stay forgiving: a section this person can't see just shows as not connected.
+    if (missing(e) || e.response?.status === 403) return { data: null, source: "offline" };
+    throw friendly(e);
   }
 }
 
@@ -220,7 +222,7 @@ export async function putData(name, item, audit) {
       await axios.put(apiUrl(`${ROUTES.ADMIN_DATA}/${name}${item.id ? `/${item.id}` : ""}`), item);
     } catch (e) {
       if (missing(e)) throw new NotConnectedError("Saving this");
-      throw e;
+      throw friendly(e);
     }
   }
   if (audit) await logAudit(audit.action, audit.target, audit.detail);
@@ -236,7 +238,7 @@ export async function deleteData(name, item, audit) {
       await axios.delete(apiUrl(`${ROUTES.ADMIN_DATA}/${name}/${item.id}`));
     } catch (e) {
       if (missing(e)) throw new NotConnectedError("Deleting this");
-      throw e;
+      throw friendly(e);
     }
   }
   if (audit) await logAudit(audit.action, audit.target, audit.detail);
@@ -273,8 +275,8 @@ export async function getInvoices(row) {
     const res = await axios.get(apiUrl(`${ROUTES.ADMIN_DATA}/invoices?userId=${encodeURIComponent(row.id)}`));
     return { data: res.data?.items ?? res.data, source: "live" };
   } catch (e) {
-    if (missing(e)) return { data: null, source: "offline" };
-    throw e;
+    if (missing(e) || e.response?.status === 403) return { data: null, source: "offline" };
+    throw friendly(e);
   }
 }
 
@@ -307,7 +309,7 @@ export async function billingAction(row, kind, opts = {}) {
       await axios.post(apiUrl(`${ROUTES.ADMIN_DATA}/billing`), { userId: row.id, kind, ...opts });
     } catch (e) {
       if (missing(e)) throw new NotConnectedError("Billing changes");
-      throw e;
+      throw friendly(e);
     }
   }
   await logAudit(`billing.${kind}`, row.email, detail);

@@ -66,7 +66,7 @@ export default function HealthTab({ onGo }) {
     <>
       <Kpis
         tiles={[
-          { k: "Uptime · 30 days", v: `${h.uptime30}%`, tone: h.uptime30 >= 99.9 ? "green" : "red", foot: h.uptime30 >= 99.9 ? "healthy" : "below 99.9% target" },
+          h.uptime30 == null ? { k: "Uptime · 30 days", v: "—", foot: "needs AWS metrics" } : { k: "Uptime · 30 days", v: `${h.uptime30}%`, tone: h.uptime30 >= 99.9 ? "green" : "red", foot: h.uptime30 >= 99.9 ? "healthy" : "below 99.9% target" },
           { k: "Services with issues", v: issues, tone: issues ? "red" : "green", foot: `of ${h.services.length}` },
           { k: "Errors · 24h", v: h.errors24.reduce((a, n) => a + n, 0), foot: `peak ${Math.max(...h.errors24)}/hour` },
           { k: "Open incidents", v: open.length, tone: open.length ? "red" : "green", foot: open.length ? open[0].title : "none" },

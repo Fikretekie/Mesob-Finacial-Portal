@@ -60,10 +60,15 @@ export function BillingPanel({ row, onChanged }) {
   const [cancel, setCancel] = useState(false);
 
   const load = () =>
-    getInvoices(row).then((r) => {
-      setInv(r.data || []);
-      setSource(r.source);
-    });
+    getInvoices(row)
+      .then((r) => {
+        setInv(r.data || []);
+        setSource(r.source);
+      })
+      .catch(() => {
+        setInv([]);
+        setSource("offline");
+      });
   useEffect(() => {
     load();
   }, [row.id]);

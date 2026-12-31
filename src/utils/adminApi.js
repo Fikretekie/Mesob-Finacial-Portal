@@ -36,6 +36,12 @@ export class NotConnectedError extends Error {
 // A request API Gateway has no route for comes back as 403 "Missing
 // Authentication Token" without CORS headers, which the browser reports as a
 // bare network error -- both mean "not deployed".
+/** The backend's own explanation ("needs the owner's approval", ...) instead of "status code 403". */
+export const friendly = (e) => {
+  const m = e?.response?.data?.message;
+  return m ? Object.assign(new Error(m), { status: e.response.status }) : e;
+};
+
 const isMissingRoute = (err) => !err?.response || err.response.status === 404 || (err.response.status === 403 && /Missing Authentication Token/i.test(JSON.stringify(err.response.data || "")));
 
 const actor = () => localStorage.getItem("user_email") || "owner";
@@ -328,7 +334,7 @@ export async function listMessages() {
     return { messages: Array.isArray(res.data) ? res.data : res.data?.messages || [], source: "live" };
   } catch (e) {
     if (isMissingRoute(e)) return { messages: [], source: "offline" };
-    throw e;
+    throw friendly(e);
   }
 }
 
@@ -343,7 +349,7 @@ export async function sendMessage(msg) {
       await axios.post(apiUrl(ROUTES.ADMIN_MESSAGES), msg);
     } catch (e) {
       if (isMissingRoute(e)) throw new NotConnectedError("Email and push sending");
-      throw e;
+      throw friendly(e);
     }
   }
   await logAudit(msg.scheduledFor ? "message.schedule" : "message.send", `${msg.recipients} ${msg.audienceLabel}`, msg.subject);
@@ -369,7 +375,7 @@ export async function saveConfig(next, auditAction, detail) {
       await saveSiteConfig(next);
     } catch (e) {
       if (isMissingRoute(e)) throw new NotConnectedError("Saving site settings");
-      throw e;
+      throw friendly(e);
     }
   }
   await logAudit(auditAction || "site.update", "site settings", detail || "");
@@ -387,7 +393,7 @@ export async function listStaff() {
     return { staff: Array.isArray(res.data) ? res.data : res.data?.staff || [], source: "live" };
   } catch (e) {
     if (isMissingRoute(e)) return { staff: [], source: "offline" };
-    throw e;
+    throw friendly(e);
   }
 }
 
@@ -403,7 +409,7 @@ export async function inviteStaff({ name, email, perms, requireMfa }) {
       await axios.post(apiUrl(ROUTES.ADMIN_STAFF), { name, email, perms, requireMfa });
     } catch (e) {
       if (isMissingRoute(e)) throw new NotConnectedError("Creating staff accounts");
-      throw e;
+      throw friendly(e);
     }
   }
   await logAudit("staff.invite", email, `${perms.length} permissions`);
@@ -419,7 +425,7 @@ export async function updateStaff(member, patch, action, detail) {
       await axios.put(apiUrl(`${ROUTES.ADMIN_STAFF}/${member.id}`), patch);
     } catch (e) {
       if (isMissingRoute(e)) throw new NotConnectedError("Changing staff accounts");
-      throw e;
+      throw friendly(e);
     }
   }
   await logAudit(action, member.email, detail || "");
@@ -434,7 +440,7 @@ export async function removeStaff(member) {
       await axios.delete(apiUrl(`${ROUTES.ADMIN_STAFF}/${member.id}`));
     } catch (e) {
       if (isMissingRoute(e)) throw new NotConnectedError("Removing staff accounts");
-      throw e;
+      throw friendly(e);
     }
   }
   await logAudit("staff.remove", member.email);

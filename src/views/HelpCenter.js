@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import PanelHeader from "components/PanelHeader/PanelHeader.js";
+import SupportForm from "components/SupportForm";
 import "./HelpCenter.css";
 
 // Help content lives here as data with English text inline. Each item is
@@ -202,6 +203,7 @@ function HelpCenter() {
           <p className="hc-contact-intro">
             {t("help.contactIntro", "Reach a real person — we’re happy to help.")}
           </p>
+          <SupportForm />
           <div className="hc-contact-grid">
             <a className="hc-contact-card" href="tel:+16149665005">
               <span className="hc-contact-ico hc-contact-ico--phone">
