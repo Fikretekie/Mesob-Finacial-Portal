@@ -1,0 +1,77 @@
+/* Owner-console sign-in (admin.meksova.com). Tokens only; dark and light. */
+.al {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: var(--bg);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+}
+.al__card {
+  width: 100%;
+  max-width: 400px;
+  padding: 32px 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-2);
+}
+.al__brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+.al__logo { height: 34px; width: auto; }
+.al__tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.al__title { margin: 0 0 18px; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-1); }
+.al__form { display: grid; gap: 14px; }
+.al__field { display: grid; gap: 6px; margin: 0; }
+.al__field span { font-size: 0.8rem; font-weight: 600; color: var(--text-2); }
+.al__field input {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  color: var(--text-1);
+  font-size: 0.95rem;
+}
+.al__field input:focus { outline: 2px solid var(--accent-ring); outline-offset: 0; border-color: transparent; }
+.al__btn {
+  height: 44px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: var(--accent-solid);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.al__btn:hover:not(:disabled) { background: var(--accent-hover); }
+.al__btn:disabled { opacity: 0.6; cursor: default; }
+.al__btn:focus-visible, .al__link:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.al__link {
+  justify-self: start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.al__hint { margin: 0; font-size: 0.8rem; color: var(--text-2); }
+.al__note, .al__error {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border-left: 3px solid var(--accent);
+  background: var(--surface-3);
+  font-size: 0.86rem;
+  color: var(--text-1);
+}
+.al__note a { color: var(--accent); }
+.al__error { border-left-color: var(--red); }

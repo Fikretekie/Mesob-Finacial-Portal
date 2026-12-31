@@ -32,7 +32,7 @@ import { getNativeIdToken } from "./utils/nativeOAuth";
 import "./i18n";
 import { installErrorReporter } from "./utils/issues";
 import GoToSite from "components/GoToSite";
-import { adminOrigin, appOrigin as customerOrigin, consoleLivesElsewhere, customerLivesElsewhere } from "./utils/siteHosts";
+import { adminOrigin, appOrigin as customerOrigin, consoleLivesElsewhere, customerLivesElsewhere, isAdminHost } from "./utils/siteHosts";
 
 const AdminLayout = lazy(() => import("layouts/Admin.js"));
 const FinancialLayout = lazy(() => import("layouts/financial.js"));
@@ -43,6 +43,7 @@ const ForgotPassword = lazy(() => import("views/ForgotPassword"));
 const SubscriptionPlans = lazy(() => import("views/Payment/SubscriptionPlans"));
 const Confirm = lazy(() => import("views/Confirm"));
 const PolicyPage = lazy(() => import("views/PolicyPage"));
+const AdminLogin = lazy(() => import("views/AdminLogin"));
 const CompleteProfile = lazy(() => import("views/CompleteProfile"));
 
 import { getEnv } from "./config/api";
@@ -249,7 +250,9 @@ root.render(
       >
       <Routes>
         {/* Route for the Login page */}
-        <Route path="/login" element={<Login />} />
+        {/* The admin address has its own owner/staff sign-in (email + password only). */}
+        <Route path="/login" element={isAdminHost() ? <AdminLogin /> : <Login />} />
+        <Route path="/admin-login" element={consoleLivesElsewhere() ? <GoToSite origin={adminOrigin()} label="the Meksova admin console" /> : <AdminLogin />} />
         <Route path="/oauth-redirect" element={<OAuthListener />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/mesonfinancelogin" element={<MesobFinanceLogin />} />
