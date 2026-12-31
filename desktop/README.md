@@ -19,7 +19,9 @@ npm run start:staging  # staging.meksova.com
 - **Mac** (has to be built on a Mac): `npm run dist:mac` → `dist/Meksova-<version>-mac.dmg`
 - **Both, on GitHub**: run the **Desktop app** workflow from the Actions tab, or
   push a tag such as `desktop-v1.0.0`. The installers show up under the run's
-  Artifacts, and tagged builds also attach them to a GitHub Release.
+  Artifacts, and tagged builds also attach them to a GitHub Release. The Mac
+  `.dmg` is attached only when the signing secrets exist; otherwise upload a
+  signed and notarized one to the release by hand (as for 1.0.3).
 
 Bump `version` in `package.json` before each release.
 
