@@ -1768,8 +1768,13 @@ TOKENS=$(aws sesv2 get-email-identity --email-identity "$MAIL_DOMAIN" --query 'D
 CHANGES=$(python3 -c "
 import json,sys
 print(json.dumps({'Changes':[{'Action':'UPSERT','ResourceRecordSet':{'Name':f'{t}._domainkey.{sys.argv[1]}','Type':'CNAME','TTL':1800,'ResourceRecords':[{'Value':f'{t}.dkim.amazonses.com'}]}} for t in sys.argv[2].split()]}))" "$MAIL_DOMAIN" "$TOKENS")
-aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" --change-batch "$CHANGES" >/dev/null
-echo "DKIM records in place: $(aws sesv2 get-email-identity --email-identity "$MAIL_DOMAIN" --query 'DkimAttributes.Status' --output text) (becomes SUCCESS within ~1 hour)"
+if aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" --change-batch "$CHANGES" >/dev/null 2>&1; then
+  echo "DKIM records in place: $(aws sesv2 get-email-identity --email-identity "$MAIL_DOMAIN" --query 'DkimAttributes.Status' --output text) (becomes SUCCESS within ~1 hour)"
+else
+  echo "DNS NOT CHANGED — this AWS login isn't allowed to edit Route 53. Emails wait until these 3 CNAME records exist:"
+  for t in $TOKENS; do echo "  ${t}._domainkey.${MAIL_DOMAIN}  CNAME  ${t}.dkim.amazonses.com"; done
+  echo "(Everything else keeps going.)"
+fi
 if [ "$(aws sesv2 get-account --query ProductionAccessEnabled --output text)" = "True" ]; then
   echo "Sending to any customer: yes"
 else
