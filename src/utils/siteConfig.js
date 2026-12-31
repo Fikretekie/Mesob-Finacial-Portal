@@ -47,7 +47,7 @@ export const SITE_DEFAULTS = {
   // url shows "Coming soon" for that platform.
   downloads: {
     windows: { url: "https://github.com/Fikretekie/Mesob-Finacial-Portal/releases/download/desktop-v1.0.1/Meksova-Setup-1.0.1.exe", version: "1.0.1", size: "82 MB" },
-    mac: { url: "", version: "", size: "" },
+    mac: { url: "https://github.com/Fikretekie/Mesob-Finacial-Portal/releases/download/desktop-v1.0.1/Meksova-1.0.1-mac.dmg", version: "1.0.1", size: "181 MB" },
     android: { url: "", version: "", size: "" },
     iphone: { url: "", version: "", size: "" },
   },
