@@ -1,7 +1,7 @@
 {
   "name": "meksova-desktop",
   "productName": "Meksova",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Meksova desktop app for Windows and macOS",
   "author": "Meksova",
   "private": true,
@@ -26,6 +26,7 @@
       "output": "dist",
       "buildResources": "build"
     },
+    "afterPack": "./adhoc-sign.js",
     "files": [
       "main.js",
       "offline.html",

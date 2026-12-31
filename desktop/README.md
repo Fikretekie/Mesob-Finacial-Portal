@@ -37,7 +37,8 @@ Bump `version` in `package.json` before each release.
 - **Windows:** SmartScreen shows "Windows protected your PC". Click
   *More info → Run anyway*. Fix it with a code-signing certificate
   (`CSC_LINK` / `CSC_KEY_PASSWORD`).
-- **Mac:** Gatekeeper blocks the first launch. Right-click the app → *Open*.
+- **Mac:** the app is only ad-hoc signed, so the first launch is blocked. Open
+  *System Settings → Privacy & Security* and click *Open Anyway*.
   Fix it with a Developer ID certificate and notarization (see the secrets
   listed at the top of `.github/workflows/desktop.yml`).
 

@@ -3,8 +3,9 @@
 # "Artifacts" section. Pushing a tag like desktop-v1.0.0 also attaches them to
 # a GitHub Release.
 #
-# The Mac build is not signed or notarized yet, so on first launch Mac users
-# right-click the app → Open. To sign it later, add these repository secrets:
+# The Mac build has only an ad-hoc signature (not notarized), so on first launch
+# Mac users allow it in System Settings → Privacy & Security → Open Anyway. To
+# sign it properly, add these repository secrets:
 #   CSC_LINK, CSC_KEY_PASSWORD           Developer ID Application certificate (.p12, base64) + password
 #   APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID   for notarization
 name: Desktop app
@@ -57,6 +58,19 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: npx electron-builder ${{ matrix.target }} --publish never
+
+      # An app with a broken signature shows as "damaged" on Apple Silicon, so
+      # check the signature and that it really starts before publishing it.
+      - name: Check the Mac app
+        if: runner.os == 'macOS'
+        run: |
+          app=dist/mac-universal/Meksova.app
+          codesign --verify --deep --strict --verbose=2 "$app"
+          "$app/Contents/MacOS/Meksova" &
+          pid=$!
+          sleep 15
+          kill -0 "$pid"
+          kill "$pid"
 
       - uses: actions/upload-artifact@v4
         with:
