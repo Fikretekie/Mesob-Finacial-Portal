@@ -287,23 +287,30 @@ function UserPage() {
       setIsEditing(true);
     }
   };
+  // Closes the login and stops billing now; data is kept 30 days so support
+  // can restore it, then the owner console's scheduler deletes it for good.
   const handleDelete = async () => {
     const confirmDelete = window.confirm(
-      "Are you sure you want to delete your account? This action cannot be undone."
+      "Delete your Meksova account?\n\nYou'll be signed out and your subscription stops right away. Your records are kept for 30 days in case you change your mind (contact support to restore them), then permanently deleted."
     );
     if (!confirmDelete) return;
+    const reason = window.prompt("Optional: tell us why you're leaving (press OK to skip).") || "";
 
     try {
-      const userId = localStorage.getItem("userId");
-      await axios.delete(
-        apiUrl(`${ROUTES.USERS}/${userId}`)
-      );
-      localStorage.clear(); // Clear user data
-      alert("Account deleted successfully.");
-      navigate("/login"); // Redirect to login or homepage
+      const res = await axios.post(apiUrl(`${ROUTES.ADMIN_DATA}/me/delete`), { reason });
+      const until = res.data?.purgeAt ? new Date(res.data.purgeAt).toLocaleDateString() : "30 days from now";
+      try {
+        const { signOut } = await import("aws-amplify/auth");
+        await signOut();
+      } catch (e) {
+        // Already signed out on the server side; clearing local data is enough.
+      }
+      localStorage.clear();
+      alert(`Your account is closed. Your records are kept until ${until}, then permanently deleted.`);
+      navigate("/login");
     } catch (error) {
       console.error("Error deleting user:", error);
-      setError("Failed to delete account. Please try again.");
+      setError(error.response?.data?.message || "Failed to delete account. Please try again.");
     }
   };
 

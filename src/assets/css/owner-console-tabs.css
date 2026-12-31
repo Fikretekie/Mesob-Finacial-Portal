@@ -519,3 +519,18 @@ a.oc-card__meta { color: var(--accent); font-family: var(--font-sans); font-size
   color: var(--text-1);
 }
 .oc-preview-bar span { flex: 1 1 240px; }
+
+/* App downloads (Site control) */
+.oc-dl { display: grid; gap: 10px; margin-top: 10px; }
+.oc-dl__row { display: grid; grid-template-columns: 130px minmax(0, 1fr) 96px 96px auto; gap: 0 12px; align-items: end; padding: 12px; border-radius: 10px; background: var(--surface-2); }
+.oc-dl__name { display: grid; gap: 6px; align-self: center; justify-items: start; }
+.oc-dl__name strong { color: var(--text-1); }
+.oc-dl__row .oc-field { margin: 0; min-width: 0; }
+.oc-dl__test { margin-bottom: 2px; align-self: end; height: auto; white-space: nowrap; }
+.oc-field__error { font-size: 0.78rem; color: var(--red); }
+@media (max-width: 900px) {
+  .oc-dl__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; }
+  .oc-dl__name, .oc-dl__url { grid-column: 1 / -1; }
+  .oc-dl__name { grid-auto-flow: column; justify-content: start; align-items: center; }
+  .oc-dl__test { grid-column: 1 / -1; justify-self: start; }
+}

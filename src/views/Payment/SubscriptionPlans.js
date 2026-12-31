@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import PanelHeader from "components/PanelHeader/PanelHeader";
+import PromoCodeBox from "components/PromoCodeBox";
 import { Helmet } from "react-helmet";
 import axios from "axios";
 import {
@@ -767,6 +768,7 @@ const SubscriptionPlans = () => {
                 </p>
               </div>
             </div>
+            <PromoCodeBox />
           </div>
         </div>
 

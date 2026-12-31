@@ -13,6 +13,14 @@ const FEATURES = [
   { key: "backups", label: "Backup CSV page", hint: "Customer-facing backup downloads" },
 ];
 
+const PLATFORMS = [
+  { key: "windows", label: "Windows", hint: "Installer (.exe)" },
+  { key: "mac", label: "Mac", hint: "Disk image (.dmg)" },
+  { key: "android", label: "Android", hint: "Google Play page" },
+  { key: "iphone", label: "iPhone", hint: "App Store page" },
+];
+const okUrl = (u) => !u || /^https:\/\/\S+$/.test(u);
+
 function Switch({ on, onChange, label }) {
   return <button type="button" role="switch" aria-checked={on} aria-label={label} className={`oc-switch${on ? " is-on" : ""}`} onClick={() => onChange(!on)} />;
 }
@@ -51,6 +59,11 @@ export default function SiteControlTab() {
     if (Number(draft.trialDays) !== Number(saved.trialDays)) changes.push(`free trial → ${draft.trialDays} days`);
     if (JSON.stringify(draft.app) !== JSON.stringify(saved.app)) changes.push(draft.app.minVersion ? `require app version ${draft.app.minVersion}+` : "update app settings");
     if (JSON.stringify(draft.support) !== JSON.stringify(saved.support)) changes.push("update support contact");
+    PLATFORMS.forEach((p) => {
+      const a = draft.downloads?.[p.key] || {};
+      const z = saved.downloads?.[p.key] || {};
+      if (JSON.stringify(a) !== JSON.stringify(z)) changes.push(a.url ? `${p.label} download → ${a.version ? `v${a.version}` : "new link"}` : `${p.label} download → Coming soon`);
+    });
   }
 
   return (
@@ -165,6 +178,43 @@ export default function SiteControlTab() {
           </div>
         </section>
 
+        <section className="oc-card oc-card--wide">
+          <div className="oc-card__head">
+            <h2 className="oc-card__title">App downloads on meksova.com</h2>
+          </div>
+          <p className="oc-muted">The download buttons on the website read these. Leave a link empty to show “Coming soon”. Windows and Mac open the live site, so they get every web update without a new download.</p>
+          <div className="oc-dl">
+            {PLATFORMS.map((p) => {
+              const d = draft.downloads?.[p.key] || {};
+              const bad = !okUrl(d.url);
+              return (
+                <div key={p.key} className="oc-dl__row">
+                  <div className="oc-dl__name">
+                    <strong>{p.label}</strong>
+                    <span className={`oc-chip ${d.url ? "oc-chip--green" : "oc-chip--muted"}`}>{d.url ? "Live" : "Coming soon"}</span>
+                  </div>
+                  <label className="oc-field oc-dl__url">
+                    <span className="oc-field__label">{p.hint}</span>
+                    <input className="oc-input" type="url" inputMode="url" value={d.url || ""} aria-invalid={bad} onChange={(e) => set(`downloads.${p.key}.url`, e.target.value.trim())} placeholder="https://…" />
+                    {bad && <span className="oc-field__error">Must start with https://</span>}
+                  </label>
+                  <label className="oc-field">
+                    <span className="oc-field__label">Version</span>
+                    <input className="oc-input mono" value={d.version || ""} onChange={(e) => set(`downloads.${p.key}.version`, e.target.value.replace(/[^\d.]/g, ""))} placeholder="1.0.0" />
+                  </label>
+                  <label className="oc-field">
+                    <span className="oc-field__label">Size</span>
+                    <input className="oc-input mono" value={d.size || ""} maxLength={10} onChange={(e) => set(`downloads.${p.key}.size`, e.target.value)} placeholder="78 MB" />
+                  </label>
+                  {d.url && !bad && (
+                    <a className="oc-btn oc-btn--ghost oc-dl__test" href={d.url} target="_blank" rel="noopener noreferrer">Test link</a>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
         <section className="oc-card">
           <div className="oc-card__head">
             <h2 className="oc-card__title">Phone app</h2>
@@ -209,7 +259,7 @@ export default function SiteControlTab() {
           {dirty && (
             <>
               <button type="button" className="oc-btn oc-btn--ghost" onClick={discard} disabled={busy}>Discard</button>
-              <button type="button" className="oc-btn" onClick={() => setConfirm(true)} disabled={busy}>Publish</button>
+              <button type="button" className="oc-btn" onClick={() => setConfirm(true)} disabled={busy || PLATFORMS.some((p) => !okUrl(draft.downloads?.[p.key]?.url))}>Publish</button>
             </>
           )}
         </div>

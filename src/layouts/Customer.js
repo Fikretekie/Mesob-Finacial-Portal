@@ -12,6 +12,7 @@ import SiteGate from "components/SiteGate";
 import PolicyGate from "components/PolicyGate";
 import { useSiteConfig } from "utils/siteConfig";
 import { currentRole, STAFF_ROLE } from "utils/staffAccess";
+import { pingSeen } from "utils/seenPing";
 
 function CustomerLayout(props) {
   const location = useLocation();
@@ -20,6 +21,8 @@ function CustomerLayout(props) {
   useSiteConfig();
   // Recompute per render so businessType/role set at login apply without a reload.
   const customerRoutes = getCustomerRoutes();
+
+  React.useEffect(pingSeen, []);
 
   React.useEffect(() => {
     document.documentElement.scrollTop = 0;

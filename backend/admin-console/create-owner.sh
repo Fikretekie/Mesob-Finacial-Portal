@@ -52,10 +52,10 @@ fi
 
 # 2. Owner record (role 0) in the Users table
 NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-if aws dynamodb get-item --table-name "$USERS_TABLE" --key "{\"${USERS_KEY}\":{\"S\":\"${SUB}\"}}" --query Item --output text | grep -q .; then
+if [ "$(aws dynamodb get-item --table-name "$USERS_TABLE" --key "{\"${USERS_KEY}\":{\"S\":\"${SUB}\"}}" --query Item --output json)" != "null" ]; then
   aws dynamodb update-item --table-name "$USERS_TABLE" --key "{\"${USERS_KEY}\":{\"S\":\"${SUB}\"}}" \
-    --update-expression "SET #r = :zero" --expression-attribute-names '{"#r":"role"}' \
-    --expression-attribute-values '{":zero":{"N":"0"}}' >/dev/null
+    --update-expression "SET #r = :zero, email = if_not_exists(email, :e)" --expression-attribute-names '{"#r":"role"}' \
+    --expression-attribute-values "{\":zero\":{\"N\":\"0\"},\":e\":{\"S\":\"${EMAIL}\"}}" >/dev/null
   echo "Existing account record set to owner (role 0)."
 else
   aws dynamodb put-item --table-name "$USERS_TABLE" --condition-expression "attribute_not_exists(#k)" \

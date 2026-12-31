@@ -12,6 +12,8 @@ const TYPE = {
 };
 
 const daysLeft = (d) => Math.ceil((new Date(d) - Date.now()) / 86400000);
+const GROUP = { pending: "pending", scheduled: "hold" };
+const groupOf = (r) => GROUP[r.status] || "done";
 
 export default function RequestsTab({ onOpenUser }) {
   const access = useAccess();
@@ -61,7 +63,7 @@ export default function RequestsTab({ onOpenUser }) {
       setFlash(
         res.pending
           ? { tone: "amber", text: "Sent to the owner for approval. The account is deleted once they approve." }
-          : { tone: "green", text: `${r.email} is scheduled for deletion. Their data sits in the recycle bin for 30 days, then it's gone for good.` }
+          : { tone: "green", text: `${r.email} can't sign in any more and their billing is stopped. Everything is kept for 30 days (see “On hold”), then permanently deleted.` }
       );
     } catch (e) {
       setFlash({ tone: e.notConnected ? "amber" : "red", text: e.message });
@@ -71,8 +73,22 @@ export default function RequestsTab({ onOpenUser }) {
     }
   };
 
+  const restore = async (r) => {
+    setBusy(r.id);
+    setFlash(null);
+    try {
+      await putData("requests", { ...r, status: "restored" }, { action: "request.restore", target: r.email, detail: "account restored before permanent deletion" });
+      setFlash({ tone: "green", text: `${r.email} can sign in again. Their billing stays cancelled — they can subscribe again in the app.` });
+      await load();
+    } catch (e) {
+      setFlash({ tone: e.notConnected ? "amber" : "red", text: e.message });
+    } finally {
+      setBusy(null);
+    }
+  };
+
   if (!items) return <div className="oc-card"><div className="oc-skel oc-skel--block" /></div>;
-  const list = items.filter((r) => (show === "pending" ? r.status === "pending" : r.status !== "pending"));
+  const list = items.filter((r) => groupOf(r) === show);
 
   return (
     <section className="oc-card">
@@ -86,35 +102,52 @@ export default function RequestsTab({ onOpenUser }) {
       {flash && <div className={`oc-flash oc-edge--${flash.tone}`} role="status">{flash.text}</div>}
 
       <div className="oc-filters" role="group" aria-label="Filter requests">
-        {[["pending", "To do"], ["done", "Done"]].map(([id, label]) => (
+        {[["pending", "To do"], ["hold", "On hold"], ["done", "Done"]].map(([id, label]) => (
           <button key={id} type="button" className={`oc-pill${show === id ? " is-on" : ""}`} aria-pressed={show === id} onClick={() => setShow(id)}>
-            {label} <span className="mono oc-pill__n">{items.filter((r) => (id === "pending" ? r.status === "pending" : r.status !== "pending")).length}</span>
+            {label} <span className="mono oc-pill__n">{items.filter((r) => groupOf(r) === id).length}</span>
           </button>
         ))}
       </div>
 
       {list.length === 0 ? (
-        <p className="oc-empty">{show === "pending" ? "No open requests." : "Nothing handled yet."}</p>
+        <p className="oc-empty">{show === "pending" ? "No open requests." : show === "hold" ? "No accounts waiting to be permanently deleted." : "Nothing handled yet."}</p>
       ) : (
         <ul className="oc-log">
           {list.map((r) => {
-            const left = daysLeft(r.dueAt);
+            const hold = r.status === "scheduled";
+            const open = r.status === "pending" || hold;
+            const left = daysLeft(hold ? r.purgeAt : r.dueAt);
+            const type = TYPE[r.type] || TYPE.delete;
             return (
-              <li key={r.id} className={`oc-log__item oc-request oc-request--due oc-edge--${r.status === "pending" ? TYPE[r.type].tone : "green"}`}>
-                <span className={`oc-due${r.status !== "pending" ? " is-done" : left <= 7 ? " is-close" : ""}`} aria-hidden="true">
-                  <span className="oc-due__n mono">{r.status === "pending" ? left : "✓"}</span>
-                  <span className="oc-due__l">{r.status === "pending" ? "days left" : "done"}</span>
+              <li key={r.id} className={`oc-log__item oc-request oc-request--due oc-edge--${hold ? "amber" : r.status === "pending" ? type.tone : "green"}`}>
+                <span className={`oc-due${!open ? " is-done" : left <= 7 ? " is-close" : ""}`} aria-hidden="true">
+                  <span className="oc-due__n mono">{open ? Math.max(0, left) : r.status === "restored" ? "↺" : "✓"}</span>
+                  <span className="oc-due__l">{hold ? "days to purge" : open ? "days left" : r.status === "restored" ? "restored" : "done"}</span>
                 </span>
                 <div className="oc-request__main">
                   <span className="oc-log__what">
-                    {TYPE[r.type].label} <span className="oc-log__target">· {r.name} ({r.email})</span>
+                    {type.label} <span className="oc-log__target">· {r.name} ({r.email})</span>
                   </span>
                   {r.reason && <span className="oc-log__detail">“{r.reason}”</span>}
                   <span className="oc-log__meta mono">
                     Asked {relTime(r.createdAt)}
-                    {r.status === "pending" ? ` · due ${fmtDate(new Date(r.dueAt))} (${left} days left)` : ` · done ${fmtDate(new Date(r.completedAt))} by ${r.handledBy}`}
+                    {r.status === "pending"
+                      ? ` · due ${fmtDate(new Date(r.dueAt))} (${left} days left)`
+                      : hold
+                        ? ` · login closed ${relTime(r.scheduledAt || r.createdAt)} · permanently deleted ${fmtDate(new Date(r.purgeAt))}`
+                        : r.status === "restored"
+                          ? ` · restored ${relTime(r.restoredAt)} by ${r.restoredBy}`
+                          : ` · done ${fmtDate(new Date(r.completedAt || r.createdAt))}${r.handledBy ? ` by ${r.handledBy}` : ""}`}
                   </span>
+                  {r.billing && open && <span className={`oc-log__detail${/NOT/.test(r.billing) ? " oc-text--red" : ""}`}>{r.billing}</span>}
+                  {r.purged && <span className="oc-log__detail mono">Deleted: {Object.entries(r.purged).map(([t, n]) => `${n} ${t.replace(/^Meso[bn]Finance_?/, "").replace(/_?(staging|production)$/i, "")}`).join(" · ") || "account"}</span>}
                 </div>
+                {hold && access.can("requests.handle") && (
+                  <div className="oc-actions oc-actions--tight">
+                    <button type="button" className="oc-btn oc-btn--ghost" onClick={() => onOpenUser(r.userId)}>Account</button>
+                    <button type="button" className="oc-btn" disabled={busy === r.id} onClick={() => restore(r)}>{busy === r.id ? "Restoring…" : "Restore account"}</button>
+                  </div>
+                )}
                 {r.status === "pending" && (
                   <div className="oc-actions oc-actions--tight">
                     <button type="button" className="oc-btn oc-btn--ghost" onClick={() => onOpenUser(r.userId)}>Account</button>
@@ -136,7 +169,7 @@ export default function RequestsTab({ onOpenUser }) {
           title={`Delete ${confirm.name}'s account?`}
           body={
             <p>
-              Their login is closed and all their records move to the recycle bin. If they change their mind within 30 days you can restore everything; after that it's permanently deleted. They get a confirmation email.
+              Their login is closed and their subscription is cancelled right away. Their records are kept for 30 days so you can restore the account if they change their mind; after that everything is permanently deleted.
             </p>
           }
           typeToConfirm="DELETE"

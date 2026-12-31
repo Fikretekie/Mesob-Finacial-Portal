@@ -58,12 +58,18 @@ export function BillingPanel({ row, onChanged }) {
   const [busy, setBusy] = useState(false);
   const [refund, setRefund] = useState(null);
   const [cancel, setCancel] = useState(false);
+  const [promo, setPromo] = useState("");
 
   const load = () =>
-    getInvoices(row).then((r) => {
-      setInv(r.data || []);
-      setSource(r.source);
-    });
+    getInvoices(row)
+      .then((r) => {
+        setInv(r.data || []);
+        setSource(r.source);
+      })
+      .catch(() => {
+        setInv([]);
+        setSource("offline");
+      });
   useEffect(() => {
     load();
   }, [row.id]);
@@ -118,6 +124,26 @@ export function BillingPanel({ row, onChanged }) {
                 )}
                 {!sub.cancelAtPeriodEnd && <button type="button" className="oc-btn oc-btn--danger" disabled={busy} onClick={() => setCancel(true)}>Cancel…</button>}
               </div>
+            )}
+            {canAct && String(sub.status).toLowerCase() !== "canceled" && (
+              <form
+                className="oc-inline oc-promo-apply"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const code = promo.trim().toUpperCase();
+                  run(async () => {
+                    const detail = await billingAction(row, "promo", { code });
+                    setPromo("");
+                    return { detail };
+                  }, `${code} applied to their subscription.`);
+                }}
+              >
+                <label className="oc-field oc-field--grow">
+                  <span className="oc-field__label">Apply a promo code</span>
+                  <input className="oc-input mono" value={promo} maxLength={20} onChange={(e) => setPromo(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} placeholder="DRIVER20" />
+                </label>
+                <button type="submit" className="oc-btn oc-btn--ghost" disabled={busy || promo.length < 4}>Apply</button>
+              </form>
             )}
           </>
         )}

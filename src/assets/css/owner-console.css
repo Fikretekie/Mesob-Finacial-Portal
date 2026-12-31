@@ -372,3 +372,6 @@
 .oc-skel--block { display: block; width: 100%; height: 160px; }
 @keyframes oc-pulse { 50% { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) { .oc-skel { animation: none; } }
+
+.oc-promo-apply { margin-top: 12px; align-items: flex-end; }
+.oc-promo-apply .oc-btn { margin-bottom: 2px; }
