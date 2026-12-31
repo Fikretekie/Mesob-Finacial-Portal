@@ -11,8 +11,8 @@ function getEnv() {
   // Prefer hostname on known deployment hosts so login always uses the correct Cognito pool
   if (typeof window !== "undefined" && window.location?.hostname) {
     const h = window.location.hostname;
-    if (h === "app.meksova.com") return "production";
-    if (h === "staging.meksova.com") return "staging";
+    if (h === "app.meksova.com" || h === "admin.meksova.com") return "production";
+    if (h === "staging.meksova.com" || h === "admin-staging.meksova.com") return "staging";
   }
   const raw = process.env.REACT_APP_ENV;
   if (raw) return String(raw).toLowerCase().trim();

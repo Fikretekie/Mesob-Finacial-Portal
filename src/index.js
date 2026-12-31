@@ -31,6 +31,8 @@ import NativeOAuthListener from "components/NativeOAuthListener";
 import { getNativeIdToken } from "./utils/nativeOAuth";
 import "./i18n";
 import { installErrorReporter } from "./utils/issues";
+import GoToSite from "components/GoToSite";
+import { adminOrigin, appOrigin as customerOrigin, consoleLivesElsewhere, customerLivesElsewhere } from "./utils/siteHosts";
 
 const AdminLayout = lazy(() => import("layouts/Admin.js"));
 const FinancialLayout = lazy(() => import("layouts/financial.js"));
@@ -153,8 +155,8 @@ Amplify.configure({
           region: "us-east-1",
           domain: cognitoDomain,
           scopes: oauthScopes,
-          redirectSignIn: [`${appOrigin}/oauth-redirect`, "http://localhost:3000/oauth-redirect"],
-          redirectSignOut: [appOrigin, "http://localhost:3000"],
+          redirectSignIn: [`${appOrigin}/oauth-redirect`, `${adminOrigin()}/oauth-redirect`, "http://localhost:3000/oauth-redirect"],
+          redirectSignOut: [appOrigin, adminOrigin(), "http://localhost:3000"],
           responseType: "code",
           providers: [
             { provider: "Google", scopes: oauthScopes, clientId: googleClientId },
@@ -252,17 +254,17 @@ root.render(
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/mesonfinancelogin" element={<MesobFinanceLogin />} />
         <Route path="/complete-profile" element={<CompleteProfile />} />
-        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/signup" element={customerLivesElsewhere() ? <GoToSite origin={customerOrigin()} label="Meksova" /> : <SignupPage />} />
         {/* New Confirm route */}
         <Route path="/confirm" element={<Confirm />} />
         {/* Admin routes */}
         <Route path="/financial/*" element={<FinancialLayout />} />
 
         {/* Admin routes */}
-        <Route path="/admin/*" element={<AdminLayout />} />
-        <Route path="/customer/*" element={<CustomerLayout />} />
+        <Route path="/admin/*" element={consoleLivesElsewhere() ? <GoToSite origin={adminOrigin()} label="the Meksova admin console" /> : <AdminLayout />} />
+        <Route path="/customer/*" element={customerLivesElsewhere() ? <GoToSite origin={customerOrigin()} label="Meksova" /> : <CustomerLayout />} />
         {/* Subscription Routes */}
-        <Route path="/subscription" element={<SubscriptionPlans />} />
+        <Route path="/subscription" element={customerLivesElsewhere() ? <GoToSite origin={customerOrigin()} label="Meksova" /> : <SubscriptionPlans />} />
         <Route path="/terms-of-use" element={<PolicyPage kind="terms" />} />
         <Route path="/privacy-policy" element={<PolicyPage kind="privacy" />} />
         {/* Redirect any unknown routes to /login */}
